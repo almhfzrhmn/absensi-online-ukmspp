@@ -1,0 +1,2 @@
+ALTER TABLE akun
+ADD COLUMN IF NOT EXISTS role role DEFAULT 'anggota';

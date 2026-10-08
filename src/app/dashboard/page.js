@@ -1,0 +1,397 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import Link from "next/link";
+import { useAuth } from "@/lib/auth/AuthContext";
+import GlobalNavbar from "@/src/components/GlobalNavbar";
+import SubNavbar from "@/src/components/SubNavbar";
+import Footer from "@/src/components/Footer";
+import AttendanceSimulator from "@/src/components/AttendanceSimulator";
+import {
+  User,
+  ShieldCheck,
+  Calendar,
+  Clock,
+  MapPin,
+  FileSpreadsheet,
+  Bell,
+  AlertOctagon,
+  CheckCircle2,
+  LogOut,
+  Sparkles,
+  Award,
+  ChevronRight,
+  Navigation,
+} from "lucide-react";
+
+export default function DashboardPage() {
+  const { user, loading, logout } = useAuth();
+  const router = useRouter();
+
+  const [activeTab, setActiveTab] = useState("presensi"); // 'presensi' | 'riwayat' | 'pengumuman' | 'profil'
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push("/auth/login");
+    }
+  }, [user, loading, router]);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#f5f5f7]">
+        <div className="text-center space-y-3">
+          <div className="w-8 h-8 border-3 border-[#0C98F4] border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p className="text-xs font-medium text-[#7a7a7a]">Memuat profil anggota...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!user) return null;
+
+  // Mock leave & attendance data for current member
+  const leaveCountThisMonth = 1; // 0-1: Aman, 2: Perhatian, 3: Batas
+  const leaveIndicator =
+    leaveCountThisMonth <= 1
+      ? { label: "Aman", color: "emerald", desc: `${leaveCountThisMonth}/3 Izin bulan ini` }
+      : leaveCountThisMonth === 2
+      ? { label: "Perhatian", color: "amber", desc: "2/3 Izin bulan ini (Mendekati batas)" }
+      : { label: "Batas Tercapai", color: "red", desc: "3/3 Izin bulan ini (Dapat diterbitkan SP)" };
+
+  const memberAgendas = [
+    {
+      id: "agd-101",
+      title: "Latihan Rutin Tari Ratoh Jaroe",
+      category: "Seni Tari",
+      time: "Hari ini • 08:00 - 11:30 WIB",
+      location: "Gelanggang Mahasiswa USK",
+      radius: 200,
+      active: true,
+    },
+    {
+      id: "agd-102",
+      title: "Workshop Perkusi & Musik Tradisional",
+      category: "Seni Musik",
+      time: "Jumat, 10 Okt • 14:00 WIB",
+      location: "Sanggar Seulaweuet USK",
+      radius: 200,
+      active: false,
+    },
+  ];
+
+  const personalHistory = [
+    {
+      id: "att-1",
+      title: "Gladi Bersih Pagelaran Seni",
+      date: "28 Sep 2026 • 09:12 WIB",
+      status: "Hadir",
+      distance: "42m dari pusat",
+    },
+    {
+      id: "att-2",
+      title: "Latihan Tari Seudati",
+      date: "21 Sep 2026 • 15:45 WIB",
+      status: "Hadir",
+      distance: "68m dari pusat",
+    },
+    {
+      id: "att-3",
+      title: "Rapat Koordinasi Angkatan",
+      date: "14 Sep 2026 • 10:00 WIB",
+      status: "Izin",
+      distance: "Izin Praktikum",
+    },
+  ];
+
+  const announcements = [
+    {
+      id: "ann-1",
+      title: "Pemberitahuan Latihan Gabungan Persiapan Dies Natalis USK",
+      date: "03 Oktober 2026",
+      author: "Sekretaris Umum",
+      content:
+        "Diharapkan seluruh anggota aktif (Tetap & Muda) hadir tepat waktu di Gelanggang USK pukul 08.00 WIB dengan mengenakan pakaian latihan resmi.",
+    },
+    {
+      id: "ann-2",
+      title: "Pembaruan Kebijakan Batas Izin Bulanan",
+      date: "01 Oktober 2026",
+      author: "Pengurus Harian UKM SPP",
+      content:
+        "Sesuai AD/ART, batas toleransi izin anggota maksimal 3 kali dalam satu bulan kalender. Anggota yang melebihi batas akan menerima Surat Peringatan (SP).",
+    },
+  ];
+
+  return (
+    <div className="min-h-screen flex flex-col bg-[#f5f5f7]">
+      <GlobalNavbar />
+      <SubNavbar />
+
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        {/* User Greeting & Membership Hero Card */}
+        <div className="apple-card p-6 sm:p-8 bg-white border border-[#e5e5ea] rounded-3xl mb-8">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+            
+            {/* User Details */}
+            <div className="flex items-start sm:items-center gap-4">
+              <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#0C98F4]/10 text-[#0C98F4] flex items-center justify-center font-bold text-xl shrink-0">
+                {user.nama.charAt(0)}
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2 mb-1">
+                  <h1 className="text-xl sm:text-2xl font-bold text-[#1d1d1f] tracking-tight">
+                    {user.nama}
+                  </h1>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#0C98F4] text-white text-[11px] font-semibold">
+                    Anggota {user.jenis_anggota}
+                  </span>
+                  <span
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
+                      user.status_keanggotaan === "Aktif"
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-zinc-100 text-zinc-600"
+                    }`}
+                  >
+                    Status: {user.status_keanggotaan}
+                  </span>
+                </div>
+                <p className="text-xs text-[#7a7a7a] flex flex-wrap items-center gap-x-3 gap-y-1">
+                  <span>NPM: <strong className="font-mono text-[#1d1d1f]">{user.npm}</strong></span>
+                  <span>•</span>
+                  <span>
+                    {user.jenis_anggota === "Tetap" ? "No. Anggota: " : "No. Unik: "}
+                    <strong className="font-mono text-[#0C98F4]">
+                      {user.nomor_anggota || user.nomor_unik}
+                    </strong>
+                  </span>
+                  <span>•</span>
+                  <span>{user.fakultas} ({user.jurusan})</span>
+                </p>
+              </div>
+            </div>
+
+            {/* Leave Tracker Status Badge */}
+            <div className="p-4 rounded-2xl bg-[#f5f5f7] border border-[#e5e5ea] flex items-center gap-4 shrink-0">
+              <div className="space-y-0.5">
+                <span className="text-[10px] text-[#7a7a7a] uppercase font-semibold tracking-wider block">
+                  Indikator Izin Bulanan
+                </span>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`w-2.5 h-2.5 rounded-full ${
+                      leaveIndicator.color === "emerald"
+                        ? "bg-emerald-500"
+                        : leaveIndicator.color === "amber"
+                        ? "bg-amber-500"
+                        : "bg-red-500"
+                    }`}
+                  ></span>
+                  <span className="font-bold text-sm text-[#1d1d1f]">
+                    {leaveIndicator.label}
+                  </span>
+                </div>
+                <span className="text-[11px] text-[#7a7a7a] block">{leaveIndicator.desc}</span>
+              </div>
+              <div className="w-10 h-10 rounded-xl bg-white border border-[#e5e5ea] flex items-center justify-center font-bold text-sm text-[#1d1d1f]">
+                {leaveCountThisMonth}/3
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        {/* Dashboard Navigation Tabs */}
+        <div className="flex gap-2 mb-6 overflow-x-auto pb-1">
+          {[
+            { key: "presensi", label: "Presensi Lokasi (Aktif)", icon: Navigation },
+            { key: "riwayat", label: "Riwayat Kehadiran", icon: Clock },
+            { key: "pengumuman", label: "Pengumuman Resmi", icon: Bell },
+            { key: "profil", label: "Data Keanggotaan", icon: User },
+          ].map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.key;
+            return (
+              <button
+                key={tab.key}
+                onClick={() => setActiveTab(tab.key)}
+                className={`px-4 py-2.5 rounded-full text-xs font-semibold flex items-center gap-2 transition-all shrink-0 min-h-[44px] ${
+                  isActive
+                    ? "bg-[#1d1d1f] text-white shadow-sm"
+                    : "bg-white text-[#555555] hover:bg-[#e5e5ea] border border-[#e5e5ea]"
+                }`}
+              >
+                <Icon className="w-3.5 h-3.5" />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Tab 1: Presensi Lokasi */}
+        {activeTab === "presensi" && (
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Live Interactive Attendance Component */}
+            <div className="lg:col-span-2 space-y-6">
+              <div className="apple-card p-6 sm:p-8 bg-white border border-[#e5e5ea] rounded-3xl">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2 text-[#0C98F4] text-xs font-semibold uppercase tracking-wider">
+                    <Navigation className="w-4 h-4" />
+                    <span>Presensi Kegiatan Hari Ini</span>
+                  </div>
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
+                    1 Agenda Aktif
+                  </span>
+                </div>
+
+                <AttendanceSimulator />
+              </div>
+            </div>
+
+            {/* Side Info */}
+            <div className="space-y-6">
+              <div className="apple-card p-6 bg-white border border-[#e5e5ea] rounded-3xl">
+                <h3 className="font-semibold text-base text-[#1d1d1f] mb-3">
+                  Ketentuan Presensi UKM
+                </h3>
+                <ul className="space-y-2.5 text-xs text-[#555555]">
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <span>Presensi hanya dibuka pada jam agenda yang ditentukan.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <span>Wajib berada dalam radius 200m dari koordinat lokasi kegiatan.</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                    <span>Satu anggota hanya dapat melakukan 1x presensi per agenda.</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="apple-card p-6 bg-white border border-[#e5e5ea] rounded-3xl">
+                <h3 className="font-semibold text-base text-[#1d1d1f] mb-2">
+                  Bantuan Sekretaris Umum
+                </h3>
+                <p className="text-xs text-[#7a7a7a] leading-relaxed mb-4">
+                  Mengalami kendala GPS atau perbaikan kehadiran? Hubungi Sekum di Sekretariat Gelanggang USK.
+                </p>
+                <a
+                  href="mailto:sekum.ukmspp@usk.ac.id"
+                  className="btn-secondary w-full py-2.5 text-xs font-semibold flex items-center justify-center min-h-[40px]"
+                >
+                  Hubungi Sekum via Email
+                </a>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Tab 2: Riwayat Kehadiran */}
+        {activeTab === "riwayat" && (
+          <div className="apple-card p-6 sm:p-8 bg-white border border-[#e5e5ea] rounded-3xl">
+            <h3 className="text-lg font-semibold text-[#1d1d1f] mb-4">
+              Riwayat Kehadiran Pribadi
+            </h3>
+            <div className="divide-y divide-[#f0f0f0]">
+              {personalHistory.map((item) => (
+                <div key={item.id} className="py-4 flex items-center justify-between gap-4">
+                  <div>
+                    <h4 className="font-semibold text-sm text-[#1d1d1f]">{item.title}</h4>
+                    <p className="text-xs text-[#7a7a7a] mt-0.5">{item.date} • {item.distance}</p>
+                  </div>
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs font-semibold ${
+                      item.status === "Hadir"
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-blue-100 text-blue-800"
+                    }`}
+                  >
+                    {item.status}
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Tab 3: Pengumuman */}
+        {activeTab === "pengumuman" && (
+          <div className="space-y-4">
+            {announcements.map((ann) => (
+              <div
+                key={ann.id}
+                className="apple-card p-6 sm:p-8 bg-white border border-[#e5e5ea] rounded-3xl"
+              >
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[11px] font-semibold text-[#0C98F4]">
+                    Dari: {ann.author}
+                  </span>
+                  <span className="text-xs text-[#7a7a7a]">{ann.date}</span>
+                </div>
+                <h3 className="text-base sm:text-lg font-semibold text-[#1d1d1f] mb-2">
+                  {ann.title}
+                </h3>
+                <p className="text-xs sm:text-sm text-[#555555] leading-relaxed">
+                  {ann.content}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {/* Tab 4: Profil Lengkap */}
+        {activeTab === "profil" && (
+          <div className="apple-card p-6 sm:p-8 bg-white border border-[#e5e5ea] rounded-3xl max-w-2xl">
+            <h3 className="text-lg font-semibold text-[#1d1d1f] mb-4">
+              Data Master Anggota
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+              <div className="p-3.5 rounded-xl bg-[#f5f5f7]">
+                <span className="text-[#7a7a7a] block text-[10px]">Nama Lengkap</span>
+                <span className="font-semibold text-sm text-[#1d1d1f]">{user.nama}</span>
+              </div>
+              <div className="p-3.5 rounded-xl bg-[#f5f5f7]">
+                <span className="text-[#7a7a7a] block text-[10px]">NPM USK</span>
+                <span className="font-semibold text-sm font-mono text-[#1d1d1f]">{user.npm}</span>
+              </div>
+              <div className="p-3.5 rounded-xl bg-[#f5f5f7]">
+                <span className="text-[#7a7a7a] block text-[10px]">Jenis Keanggotaan</span>
+                <span className="font-semibold text-sm text-[#0C98F4]">Anggota {user.jenis_anggota}</span>
+              </div>
+              <div className="p-3.5 rounded-xl bg-[#f5f5f7]">
+                <span className="text-[#7a7a7a] block text-[10px]">
+                  {user.jenis_anggota === "Tetap" ? "Nomor Anggota" : "Nomor Unik"}
+                </span>
+                <span className="font-semibold text-sm font-mono text-[#1d1d1f]">
+                  {user.nomor_anggota || user.nomor_unik}
+                </span>
+              </div>
+              <div className="p-3.5 rounded-xl bg-[#f5f5f7]">
+                <span className="text-[#7a7a7a] block text-[10px]">Fakultas & Jurusan</span>
+                <span className="font-semibold text-sm text-[#1d1d1f]">{user.fakultas} - {user.jurusan}</span>
+              </div>
+              <div className="p-3.5 rounded-xl bg-[#f5f5f7]">
+                <span className="text-[#7a7a7a] block text-[10px]">Bidang Kesenian</span>
+                <span className="font-semibold text-sm text-[#1d1d1f]">{user.bidang_diambil || "-"}</span>
+              </div>
+            </div>
+
+            <div className="mt-6 pt-4 border-t border-[#f0f0f0] flex justify-end">
+              <button
+                onClick={logout}
+                className="btn-secondary text-red-600 border-red-200 hover:bg-red-50 text-xs px-5 py-2.5 min-h-[40px] flex items-center gap-1.5"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Keluar Akun</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </main>
+
+      <Footer />
+    </div>
+  );
+}

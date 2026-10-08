@@ -45,3 +45,7 @@ next-env.d.ts
 PRD-absensi.md
 AGENTS.md
 CLAUDE.md
+DESIGN.md
+*.md
+
+supabase/.temp
