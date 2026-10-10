@@ -49,3 +49,4 @@ DESIGN.md
 *.md
 
 supabase/.temp
+scripts/
