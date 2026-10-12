@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { INITIAL_MASTER_MEMBERS } from "@/lib/data/master-members";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 export async function POST(request) {
@@ -12,106 +12,132 @@ export async function POST(request) {
         {
           success: false,
           error_code: "CREDENTIALS_REQUIRED",
-          message: "Email/NPM dan password wajib diisi.",
+          message: "Email/NPM dan kata sandi wajib diisi.",
         },
         { status: 400 }
       );
     }
 
-    const cleanIdentifier = identifier.trim();
+    const cleanIdentifier = String(identifier).trim();
+    const adminSupabase = createAdminClient();
+    let targetEmail = cleanIdentifier;
 
-    // Check in master members by email or npm
-    const member = INITIAL_MASTER_MEMBERS.find(
-      (m) =>
-        m.npm === cleanIdentifier ||
-        (m.email && m.email.toLowerCase() === cleanIdentifier.toLowerCase())
-    );
+    // 1. Jika identifier adalah angka (NPM), cari email terdaftar di database anggota
+    if (/^\d+$/.test(cleanIdentifier)) {
+      const { data: member, error: memberError } = await adminSupabase
+        .from("anggota")
+        .select("id_internal, npm, email")
+        .eq("npm", cleanIdentifier)
+        .maybeSingle();
 
-    if (!member) {
-      return NextResponse.json(
-        {
-          success: false,
-          error_code: "USER_NOT_FOUND",
-          message: "Pengguna dengan Email atau NPM tersebut tidak ditemukan.",
-        },
-        { status: 404 }
-      );
-    }
-
-    if (!member.has_account) {
-      return NextResponse.json(
-        {
-          success: false,
-          error_code: "ACCOUNT_NOT_ACTIVATED",
-          message:
-            "Akun belum diaktivasi. Silakan lakukan aktivasi akun menggunakan NPM Anda terlebih dahulu.",
-        },
-        { status: 403 }
-      );
-    }
-
-    // Try Supabase Auth Sign In if email is available
-    let sessionToken = "demo-session-token-" + Date.now();
-    let authUser = null;
-
-    if (member.email) {
-      try {
-        const supabase = await createClient();
-        const { data, error } = await supabase.auth.signInWithPassword({
-          email: member.email,
-          password: password,
-        });
-
-        if (!error && data?.session) {
-          sessionToken = data.session.access_token;
-          authUser = data.user;
-        }
-      } catch (err) {
-        console.warn("Supabase login fallback to local check:", err.message);
+      if (memberError) {
+        console.error("Database error saat cek anggota:", memberError);
+        return NextResponse.json(
+          { success: false, message: "Gagal menghubungkan ke database anggota." },
+          { status: 500 }
+        );
       }
+
+      if (!member) {
+        return NextResponse.json(
+          {
+            success: false,
+            error_code: "USER_NOT_FOUND",
+            message: "NPM tidak terdaftar dalam Data Master Anggota UKM.",
+          },
+          { status: 404 }
+        );
+      }
+
+      if (!member.email) {
+        return NextResponse.json(
+          {
+            success: false,
+            error_code: "ACCOUNT_NOT_ACTIVATED",
+            message:
+              "Akun untuk NPM ini belum diaktivasi. Silakan lakukan aktivasi akun terlebih dahulu.",
+          },
+          { status: 403 }
+        );
+      }
+
+      targetEmail = member.email;
     }
+
+    // 2. Autentikasi dengan Supabase Auth via server client
+    const serverSupabase = await createClient();
+    const { data: authData, error: authError } = await serverSupabase.auth.signInWithPassword({
+      email: targetEmail,
+      password: password,
+    });
+
+    if (authError || !authData?.user) {
+      return NextResponse.json(
+        {
+          success: false,
+          error_code: "INVALID_CREDENTIALS",
+          message: "Email/NPM atau kata sandi tidak cocok.",
+        },
+        { status: 401 }
+      );
+    }
+
+    const authUser = authData.user;
+
+    // 3. Ambil data profil relasi dari tabel akun dan anggota
+    const { data: account, error: accountError } = await adminSupabase
+      .from("akun")
+      .select("role, anggota(*)")
+      .eq("auth_user_id", authUser.id)
+      .maybeSingle();
+
+    if (accountError) {
+      console.error("Database error saat ambil relasi akun:", accountError);
+    }
+
+    const memberDetails = account?.anggota || {};
 
     const userData = {
-      id_internal: member.id_internal,
-      nama: member.nama,
-      npm: member.npm,
-      email: member.email || `${member.npm}@mhs.usk.ac.id`,
-      role: member.role || "anggota",
-      jenis_anggota: member.jenis_anggota,
-      nomor_anggota: member.nomor_anggota,
-      nomor_unik: member.nomor_unik,
-      fakultas: member.fakultas,
-      jurusan: member.jurusan,
-      siabang: member.siabang,
-      status_keanggotaan: member.status_keanggotaan,
-      token: sessionToken,
+      id_internal: memberDetails.id_internal || authUser.id,
+      nama: memberDetails.nama || authUser.user_metadata?.nama || "Anggota UKM",
+      npm: memberDetails.npm || authUser.user_metadata?.npm || "",
+      email: targetEmail,
+      role: account?.role || "anggota",
+      jenis_anggota: memberDetails.jenis_anggota || "Tetap",
+      nomor_anggota: memberDetails.nomor_anggota || null,
+      nomor_unik: memberDetails.nomor_unik || null,
+      fakultas: memberDetails.fakultas || "-",
+      jurusan: memberDetails.jurusan || "-",
+      status_keanggotaan: memberDetails.status_keanggotaan || "Aktif",
+      token: authData.session?.access_token || null,
     };
 
     const response = NextResponse.json(
       {
         success: true,
-        message: "Login berhasil. Selamat datang kembali, " + member.nama + "!",
+        message: `Login berhasil. Selamat datang kembali, ${userData.nama}!`,
         data: userData,
       },
       { status: 200 }
     );
 
-    // Set secure cookie for session
+    // Simpan session cookie pembantu
     response.cookies.set("spp_user_session", JSON.stringify(userData), {
       httpOnly: false,
       secure: process.env.NODE_ENV === "production",
-      maxAge: 60 * 60 * 24 * 7, // 7 days
+      maxAge: 60 * 60 * 24 * 7, // 7 hari
       path: "/",
       sameSite: "lax",
     });
 
     return response;
   } catch (error) {
+    console.error("Login API error:", error);
     return NextResponse.json(
       {
         success: false,
         error_code: "SERVER_ERROR",
-        message: "Terjadi kesalahan server saat memproses login.",
+        message: "Terjadi kesalahan internal server saat memproses login.",
       },
       { status: 500 }
     );

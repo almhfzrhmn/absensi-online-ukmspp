@@ -46,7 +46,7 @@ export async function POST(request) {
         // 2. Cari NPM di tabel anggota -> Buat exception kalo gagal connect ke server dan NPM gaada di tabel anggota
         const {data : member, error : memberError} = await supabase
             .from("anggota")
-            .select("id_internal, npm, nama, fakultas,jurusan, no_hp, status_keanggotaan, jenis_anggota")
+            .select("id_internal, npm, nama, email, fakultas,jurusan, no_hp, status_keanggotaan, jenis_anggota")
             .eq("npm", cleanNpm)
             .maybeSingle();
         
@@ -103,6 +103,7 @@ export async function POST(request) {
                     id_internal : member.id_internal,
                     nama : member.nama,
                     npm : member.npm,
+                    email : member.email,
                     fakultas : member.fakultas,
                     jurusan : member.jurusan,
                     jenis_anggota : member.jenis_anggota,

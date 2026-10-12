@@ -22,7 +22,7 @@ import {
 function RegisterContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { checkNPM, register } = useAuth();
+  const { validateNPM, register } = useAuth();
 
   const [step, setStep] = useState(1); // 1: Check NPM, 2: Fill Email & Password
   const [npm, setNpm] = useState("");
@@ -57,17 +57,19 @@ function RegisterContent() {
     setError(null);
 
     try {
-      const res = await checkNPM(checkValue);
-      if (res.success && res.data) {
+      const res = await validateNPM(checkValue);
+
+      if (res && res.success && res.data) {
         setMemberData(res.data);
-        if (res.data.email) {
-          setEmail(res.data.email);
+        const dbEmail = res.data.email?.trim();
+        if (dbEmail && dbEmail.includes("@")) {
+          setEmail(dbEmail);
         } else {
-          setEmail(`${res.data.npm}@mhs.usk.ac.id`);
+          setEmail("Email kamu belum ada di database");
         }
         setStep(2);
       } else {
-        setError(res.message || "NPM tidak ditemukan pada data master.");
+        setError(res?.message || "NPM tidak terdaftar dalam database anggota.");
         setMemberData(null);
       }
     } catch (err) {

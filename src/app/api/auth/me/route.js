@@ -1,71 +1,66 @@
 import { NextResponse } from "next/server";
-import { cookies } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
-import { INITIAL_MASTER_MEMBERS } from "@/lib/data/master-members";
+import { createAdminClient } from "@/lib/supabase/admin";
 
 export async function GET() {
   try {
-    const cookieStore = await cookies();
-    const sessionCookie = cookieStore.get("spp_user_session");
+    const serverSupabase = await createClient();
+    const {
+      data: { user },
+      error: authError,
+    } = await serverSupabase.auth.getUser();
 
-    if (sessionCookie && sessionCookie.value) {
-      try {
-        const userData = JSON.parse(sessionCookie.value);
-        // Refresh with latest data from master members
-        const freshMember = INITIAL_MASTER_MEMBERS.find((m) => m.npm === userData.npm);
-        const mergedData = freshMember ? { ...userData, ...freshMember } : userData;
-
-        return NextResponse.json({
-          success: true,
-          data: mergedData,
-        });
-      } catch (err) {
-        // parsing failed
-      }
+    if (authError || !user) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "Belum terautentikasi.",
+        },
+        { status: 401 }
+      );
     }
 
-    // Try Supabase auth session
-    try {
-      const supabase = await createClient();
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
+    // Ambil data detail profil dari tabel akun join anggota
+    const adminSupabase = createAdminClient();
+    const { data: account, error: accountError } = await adminSupabase
+      .from("akun")
+      .select("role, anggota(*)")
+      .eq("auth_user_id", user.id)
+      .maybeSingle();
 
-      if (user) {
-        const member = INITIAL_MASTER_MEMBERS.find((m) => m.email === user.email);
-        return NextResponse.json({
-          success: true,
-          data: {
-            id_internal: member?.id_internal || user.id,
-            nama: member?.nama || user.user_metadata?.nama || "Anggota UKM",
-            npm: member?.npm || user.user_metadata?.npm || "",
-            email: user.email,
-            role: member?.role || user.user_metadata?.role || "anggota",
-            jenis_anggota: member?.jenis_anggota || "Tetap",
-            nomor_anggota: member?.nomor_anggota || null,
-            nomor_unik: member?.nomor_unik || null,
-            fakultas: member?.fakultas || "-",
-            jurusan: member?.jurusan || "-",
-            status_keanggotaan: member?.status_keanggotaan || "Aktif",
-          },
-        });
-      }
-    } catch (sbErr) {
-      // Supabase user fetch failed
+    if (accountError) {
+      console.error("Error fetching account in /api/auth/me:", accountError);
     }
+
+    const member = account?.anggota || {};
+
+    const profileData = {
+      id_internal: member.id_internal || user.id,
+      nama: member.nama || user.user_metadata?.nama || "Anggota UKM",
+      npm: member.npm || user.user_metadata?.npm || "",
+      email: user.email,
+      role: account?.role || "anggota",
+      jenis_anggota: member.jenis_anggota || "Tetap",
+      nomor_anggota: member.nomor_anggota || null,
+      nomor_unik: member.nomor_unik || null,
+      fakultas: member.fakultas || "-",
+      jurusan: member.jurusan || "-",
+      status_keanggotaan: member.status_keanggotaan || "Aktif",
+    };
 
     return NextResponse.json(
       {
-        success: false,
-        message: "Belum terautentikasi.",
+        success: true,
+        data: profileData,
       },
-      { status: 401 }
+      { status: 200 }
     );
   } catch (error) {
+    console.error("Me API error:", error);
     return NextResponse.json(
       {
         success: false,
-        message: "Gagal mengambil data user.",
+        message: "Gagal mengambil data sesi pengguna.",
       },
       { status: 500 }
     );
