@@ -25,7 +25,7 @@ export default function NPMCheckerCard() {
     setResult(null);
 
     try {
-      const res = await fetch("/api/auth/check-npm", {
+      const res = await fetch("/api/auth/validate-npm", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ npm: npmInput }),

@@ -289,21 +289,6 @@ function RegisterContent() {
             {loading ? "Memverifikasi Master Data..." : "Periksa & Lanjutkan"}
             {!loading && <ArrowRight className="w-4 h-4" />}
           </button>
-
-          {/* Helper Sample for Testing */}
-          <div className="pt-4 border-t border-[#f0f0f0] text-[11px] text-[#7a7a7a] text-center">
-            <span>Contoh NPM belum aktivasi: </span>
-            <button
-              type="button"
-              onClick={() => {
-                setNpm("2308107010045");
-                handleVerifyNPM("2308107010045");
-              }}
-              className="text-[#0C98F4] font-semibold hover:underline font-mono"
-            >
-              2308107010045 (Anggota Muda)
-            </button>
-          </div>
         </form>
       )}
 
