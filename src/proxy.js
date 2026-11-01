@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { updateSession } from "@/lib/supabase/updateSession";
 
-export async function middleware(request) {
+export async function proxy(request) {
     // Get active user and response with new token
     const {response, user} = await updateSession(request);
     const path = request.nextUrl.pathname;
