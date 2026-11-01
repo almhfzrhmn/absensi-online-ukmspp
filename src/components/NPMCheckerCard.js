@@ -10,12 +10,6 @@ export default function NPMCheckerCard() {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
 
-  const sampleNPMs = [
-    { label: "Muda (Siap Aktivasi)", npm: "2308107010045" },
-    { label: "Tetap (Sudah Aktif)", npm: "2208107010012" },
-    { label: "Admin Sekum", npm: "2208107010001" },
-  ];
-
   const handleCheck = async (e) => {
     if (e) e.preventDefault();
     if (!npmInput.trim()) return;
