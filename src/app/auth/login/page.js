@@ -195,34 +195,6 @@ export default function LoginPage() {
         </button>
       </form>
 
-      {/* Quick Demo Test Buttons */}
-      <div className="mt-6 pt-5 border-t border-[#f0f0f0]">
-        <div className="flex items-center justify-between mb-2">
-          <span className="text-[11px] font-semibold text-[#7a7a7a] flex items-center gap-1">
-            <Sparkles className="w-3 h-3 text-[#0C98F4]" />
-            Akun Uji Coba Cepat (Demo):
-          </span>
-        </div>
-        <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => handleQuickDemo("2208107010001", "sekum12345")}
-            className="p-2 rounded-xl bg-[#f5f5f7] hover:bg-[#e5e5ea] text-left transition-colors text-[11px]"
-          >
-            <span className="font-semibold text-[#1d1d1f] block">Sekum (Admin)</span>
-            <span className="text-[#7a7a7a] text-[10px] font-mono">NPM: 2208107010001</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => handleQuickDemo("2208107010012", "anggota12345")}
-            className="p-2 rounded-xl bg-[#f5f5f7] hover:bg-[#e5e5ea] text-left transition-colors text-[11px]"
-          >
-            <span className="font-semibold text-[#1d1d1f] block">Anggota Tetap</span>
-            <span className="text-[#7a7a7a] text-[10px] font-mono">NPM: 2208107010012</span>
-          </button>
-        </div>
-      </div>
-
       {/* Footer link to Activation / Register */}
       <div className="mt-6 text-center text-xs text-[#7a7a7a]">
         Belum memiliki akun aktif?{" "}

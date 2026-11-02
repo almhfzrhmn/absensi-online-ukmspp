@@ -16,10 +16,7 @@ export default function SubNavbar() {
           <span className="font-semibold text-sm sm:text-base text-[#1d1d1f] tracking-tight">
             Portal Presensi UKM
           </span>
-          <span className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-medium">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse"></span>
-            Server Aktif (USK)
-          </span>
+          
         </div>
 
         {/* Right: Quick CTA / Status */}

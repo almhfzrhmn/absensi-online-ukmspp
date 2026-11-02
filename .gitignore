@@ -50,3 +50,5 @@ DESIGN.md
 
 supabase/.temp
 scripts/
+
+src/app/api/db-check/
