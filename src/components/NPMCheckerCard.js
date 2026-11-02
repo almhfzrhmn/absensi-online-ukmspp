@@ -74,26 +74,6 @@ export default function NPMCheckerCard() {
         </button>
       </form>
 
-      {/* Quick Test Chips */}
-      <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#7a7a7a] mb-5">
-        <span>Coba NPM contoh:</span>
-        {sampleNPMs.map((item) => (
-          <button
-            key={item.npm}
-            type="button"
-            onClick={() => {
-              setNpmInput(item.npm);
-              setTimeout(() => {
-                // Auto check
-              }, 50);
-            }}
-            className="px-2.5 py-1 rounded-full bg-[#f5f5f7] hover:bg-[#e5e5ea] text-[#1d1d1f] font-mono transition-colors"
-          >
-            {item.npm} ({item.label})
-          </button>
-        ))}
-      </div>
-
       {/* Result Found (Eligible for Activation) */}
       {result && (
         <div className="p-4 sm:p-5 rounded-2xl bg-blue-50/70 border border-[#0C98F4]/30 space-y-3 animate-in fade-in-50 duration-200">
