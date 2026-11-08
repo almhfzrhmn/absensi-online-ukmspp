@@ -28,7 +28,7 @@ export async function POST(request) {
     
         // Check User Session
         const serverSupabase = await createClient();
-        const {data : {user}, error : {authError}} = await serverSupabase.auth.getUser();
+        const {data : {user}, error : authError} = await serverSupabase.auth.getUser();
     
         if (authError || !user) {
             return NextResponse.json(
@@ -205,7 +205,7 @@ export async function POST(request) {
                 data : {
                     id_absensi : newAttendance.id_absensi,
                     waktu_absensi : newAttendance.waktu_absensi,
-                    jarak_absen : getDistanceInMeters
+                    jarak_absen : jarak
                 }
             },
             {
