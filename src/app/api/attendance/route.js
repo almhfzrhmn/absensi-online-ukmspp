@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@supabase/supabase-js";
+import {createClient} from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 function getDistanceInMeters(lat1, lon1, lat2, lon2) {
     const R = 6371e3; // Earth Radius
     const phi1 = (lat1 * Math.PI) / 180;
-    const phi2 = (lat2 * Math.Pi) / 180;
+    const phi2 = (lat2 * Math.PI) / 180;
     const deltaPhi = ((lat1 - lat2) * Math.PI) / 180;
     const deltaLambda = ((lon1 - lon2) * Math.PI) / 180;
 
