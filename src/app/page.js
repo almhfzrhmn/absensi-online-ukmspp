@@ -2,7 +2,7 @@ import Link from "next/link";
 import GlobalNavbar from "@/src/components/GlobalNavbar";
 import SubNavbar from "@/src/components/SubNavbar";
 import Footer from "@/src/components/Footer";
-import AttendanceSimulator from "@/src/components/AttendanceSimulator";
+import AttendanceCard from "../components/AttendanceCard";
 import NPMCheckerCard from "@/src/components/NPMCheckerCard";
 import {
   Shield,
@@ -120,7 +120,7 @@ export default function Home() {
 
           {/* Product Simulator Showcase */}
           <div className="mt-8 sm:mt-12">
-            <AttendanceSimulator />
+            <AttendanceCard />
           </div>
         </section>
 

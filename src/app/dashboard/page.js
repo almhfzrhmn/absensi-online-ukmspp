@@ -8,7 +8,6 @@ import GlobalNavbar from "@/src/components/GlobalNavbar";
 import SubNavbar from "@/src/components/SubNavbar";
 import Footer from "@/src/components/Footer";
 import AttendanceCard from "@/src/components/AttendanceCard";
-import AttendanceSimulator from "@/src/components/AttendanceSimulator";
 import {
   User,
   ShieldCheck,
