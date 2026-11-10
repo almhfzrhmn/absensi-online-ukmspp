@@ -35,11 +35,6 @@ export default function Home() {
               <span className="text-[#0C98F4]">UKM Seni Putroe Phang USK</span>
             </h1>
 
-            {/* Restrained Lead Paragraph */}
-            <p className="text-base sm:text-lg text-[#7a7a7a] font-normal leading-relaxed max-w-2xl mx-auto mb-8">
-              Sistem presensi resmi anggota UKM SPP / PP USK berbasis validasi data master, geofencing lokasi radius 200 meter, dan rekapitulasi kehadiran otomatis tanpa dokumen manual.
-            </p>
-
             {/* Primary & Secondary Pill CTAs */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
               <Link
