@@ -26,7 +26,7 @@ export default function Footer() {
               </p>
               <p className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-[#0C98F4] shrink-0" />
-                <span>sekum.ukmspp@usk.ac.id</span>
+                <span>putroephangunsyiah1995@gmail.com</span>
               </p>
             </div>
           </div>
@@ -99,15 +99,6 @@ export default function Footer() {
                   <span>Portal USK</span>
                   <ExternalLink className="w-2.5 h-2.5 opacity-60" />
                 </a>
-              </li>
-              <li>
-                <span className="text-[#999999]">Geofencing Radius 200m</span>
-              </li>
-              <li>
-                <span className="text-[#999999]">Supabase SSR & RLS</span>
-              </li>
-              <li>
-                <span className="text-[#999999]">Next.js App Router v16</span>
               </li>
             </ul>
           </div>

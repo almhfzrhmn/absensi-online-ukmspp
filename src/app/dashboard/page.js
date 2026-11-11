@@ -7,7 +7,7 @@ import { useAuth } from "@/lib/auth/AuthContext";
 import GlobalNavbar from "@/src/components/GlobalNavbar";
 import SubNavbar from "@/src/components/SubNavbar";
 import Footer from "@/src/components/Footer";
-import AttendanceSimulator from "@/src/components/AttendanceSimulator";
+import AttendanceCard from "@/src/components/AttendanceCard";
 import {
   User,
   ShieldCheck,
@@ -51,6 +51,7 @@ export default function DashboardPage() {
   if (!user) return null;
 
   // Mock leave & attendance data for current member
+  // TODO : BUAT INDIKATOR KEHADIRAN DENGAN DATA DINAMIS  
   const leaveCountThisMonth = 1; // 0-1: Aman, 2: Perhatian, 3: Batas
   const leaveIndicator =
     leaveCountThisMonth <= 1
@@ -58,27 +59,6 @@ export default function DashboardPage() {
       : leaveCountThisMonth === 2
       ? { label: "Perhatian", color: "amber", desc: "2/3 Izin bulan ini (Mendekati batas)" }
       : { label: "Batas Tercapai", color: "red", desc: "3/3 Izin bulan ini (Dapat diterbitkan SP)" };
-
-  const memberAgendas = [
-    {
-      id: "agd-101",
-      title: "Latihan Rutin Tari Ratoh Jaroe",
-      category: "Seni Tari",
-      time: "Hari ini • 08:00 - 11:30 WIB",
-      location: "Gelanggang Mahasiswa USK",
-      radius: 200,
-      active: true,
-    },
-    {
-      id: "agd-102",
-      title: "Workshop Perkusi & Musik Tradisional",
-      category: "Seni Musik",
-      time: "Jumat, 10 Okt • 14:00 WIB",
-      location: "Sanggar Seulaweuet USK",
-      radius: 200,
-      active: false,
-    },
-  ];
 
   const personalHistory = [
     {
@@ -105,6 +85,7 @@ export default function DashboardPage() {
   ];
 
   const announcements = [
+    // TODO : IMPLEMENTASIKAN ANNOUNCEMENT DENGAN DATA ASLI
     {
       id: "ann-1",
       title: "Pemberitahuan Latihan Gabungan Persiapan Dies Natalis USK",
@@ -240,11 +221,13 @@ export default function DashboardPage() {
                     <span>Presensi Kegiatan Hari Ini</span>
                   </div>
                   <span className="text-xs px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
-                    1 Agenda Aktif
+
+                    {/* TODO : BUAT JUMLAH AGENDA AKTIF  */}
+
                   </span>
                 </div>
 
-                <AttendanceSimulator />
+                <AttendanceCard />
               </div>
             </div>
 
