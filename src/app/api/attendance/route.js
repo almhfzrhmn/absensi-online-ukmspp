@@ -225,3 +225,158 @@ export async function POST(request) {
         )
     }
 }
+
+export async function GET() {
+    try {
+        const serverSupabase = await createClient();
+        const {data : {user}, error : authError} = await serverSupabase.auth.getUser();
+
+        if (authError || !user) {
+            return NextResponse.json(
+                {
+                    success : false,
+                    message : "Kamu harus login dulu!"
+                },
+                {
+                    status : 401
+                }
+            )
+        }
+
+        const adminSupabase = await createAdminClient();
+
+        // GET USER
+        const {data : account} = await adminSupabase
+            .from("akun")
+            .select("id_internal")
+            .eq("auth_user_id", user.id)
+            .maybeSingle();
+
+        if (!account?.id_internal) {
+            return NextResponse.json(
+                {
+                    success : false,
+                    message : "Akun tidak ditemukan"
+                },
+                {
+                    status : 404
+                }
+            );
+        }
+        
+        // ATTENDANCE HISTORY
+        const {data : rows, error : historyError} = await adminSupabase
+            .from("absensi")
+            .select(
+                "id_absensi, waktu_absensi, status_kehadiran, latitude_absen, longitude_absen, agenda(nama_kegiatan, latitude_pusat, longitude_pusat)"
+            )
+            .eq("id_internal", account.id_internal)
+            .order("waktu_absensi", {ascending : false})
+            .limit(50)
+
+        if (historyError) {
+            console.error("Gagal mengambil riwayat absensi :", historyError)
+            return NextResponse.json(
+                {
+                    success : false,
+                    message : "Gagal mengambil riwayat absensi"
+                },
+                {
+                    status : 500
+                }
+            );
+        }
+
+        const history = (rows || []).map((row) => ({
+            id_absensi : row.id_absensi,
+            nama_kegiatan : row.agenda?.nama_kegiatan || "Kegiatan Tidak Tersedia",
+            waktu_absensi : row.waktu_absensi,
+            status_kehadiran : row.status_kehadiran,
+            jarak_meter :
+                row.status_kehadiran === "Hadir" &&
+                row.latitude_absen != null &&
+                row.longitude_absen != null &&
+                row.agenda?.latitude_pusat != null
+                    ? getDistanceInMeters(
+                        row.latitude_absen,
+                        row.longitude_absen,
+                        row.agenda.latitude_pusat,
+                        row.agenda.longitude_pusat
+                    )
+                : null
+            })
+        )
+
+        const WIB_OFFSET_MS = 7 * 60 * 60 * 1000;
+        const nowWIB = new Date(Date.now() + WIB_OFFSET_MS);
+        const tahun = nowWIB.getUTCFullYear();
+        const bulan = nowWIB.getUTCMonth();
+
+        const awalBulan = new Date(Date.UTC(tahun, bulan, 1) - WIB_OFFSET_MS);
+        const awalBulanDepan = new Date(Date.UTC(tahun, bulan + 1, 1) - WIB_OFFSET_MS);
+        
+        // COUNT LEAVE
+        const {count : leaveCount, error : leaveError} = await adminSupabase
+            .from("absensi")
+            .select("id_absensi", {count : "exact", head : true})
+            .eq("id_internal", account.id_internal)
+            .eq("status_kehadiran", "izin")
+            .gte("waktu_absensi", awalBulan.toISOString())
+            .lt("waktu_absensi", awalBulanDepan.toISOString());
+
+        const {count : attendCount, error : attendError} = await adminSupabase
+            .from("absensi")
+            .select("id_absensi", {count : "exact", head : true})
+            .eq("id_internal", account.id_internal)
+            .eq("status_kehadiran", "hadir")
+            .gte("waktu_absensi", awalBulan.toISOString())
+            .lt("waktu_absensi", awalBulanDepan.toISOString());
+
+        if (leaveError) {
+            console.error("Gagal menghitung izin bulanan : ", leaveError);
+        }
+
+        if (attendError) {
+            console.error("Gagal menghitung total kehadiran :", attendError);
+        }
+
+        const BATAS_IZIN = 3;
+        const jumlahIzin = leaveCount ?? 0;
+        const jumlahHadir = attendCount ?? 0;
+        const statusIzin = jumlahIzin <= 1
+            ? "Aman"
+            : jumlahIzin === 2
+            ? "Perhatian"
+            : "Batas Tercapai";
+
+        return NextResponse.json(
+            {
+                success : true,
+                data : {
+                    history,
+                    leave_history : {
+                        bulan : `${tahun} -  ${String(bulan + 1).padStart(2, "0")}`,
+                        jumlahIzin : jumlahIzin,
+                        jumlahHadir : jumlahHadir,
+                        batas : BATAS_IZIN,
+                        sisa : Math.max(BATAS_IZIN - jumlahIzin, 0),
+                        status : statusIzin,
+                    },
+                },
+            },
+            {status : 200}
+        );
+
+    } catch (error) {
+        console.error("GET api/attendance ERROR : ", error)
+        return NextResponse.json(
+            {
+                success : false,
+                message : "Internal Server Error"
+            },
+            {
+                status : 500
+            }
+        )
+    }
+}
