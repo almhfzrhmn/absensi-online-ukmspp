@@ -1,25 +1,28 @@
 import { NextResponse } from "next/server";
 import { updateSession } from "@/lib/supabase/updateSession";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { getRouteRedirect } from "@/lib/auth/roles";
 
 export async function proxy(request) {
     // Get active user and response with new token
-    const {response, user} = await updateSession(request);
+    const { response, user } = await updateSession(request);
     const path = request.nextUrl.pathname;
 
-    // LOGIN ONLY Route
-    const isProtectedRoute = path.startsWith("/dashboard") || path.startsWith("/admin");
-
-    // GUEST ROUTE
-    const isGuestRoute = path.startsWith("/auth/login") || path.startsWith("/auth/register");
-
-    if (isProtectedRoute && !user) {
-        const loginUrl = new URL("/auth/login", request.url);
-        loginUrl.searchParams.set("redirectedFrom", path);
-        return NextResponse.redirect(loginUrl);
+    // Ambil role hanya untuk route admin. Service client dipakai agar hasilnya
+    // tidak bergantung pada RLS tabel akun (fail-closed: role null = ditolak).
+    let role = null;
+    if (user && path.startsWith("/admin")) {
+        const { data: account } = await createAdminClient()
+            .from("akun")
+            .select("role")
+            .eq("auth_user_id", user.id)
+            .maybeSingle();
+        role = account?.role ?? null;
     }
 
-    if (isGuestRoute && user) {
-        return NextResponse.redirect(new URL("/dashboard", request.url));
+    const redirectTo = getRouteRedirect(path, user, role);
+    if (redirectTo) {
+        return NextResponse.redirect(new URL(redirectTo, request.url));
     }
 
     return response;

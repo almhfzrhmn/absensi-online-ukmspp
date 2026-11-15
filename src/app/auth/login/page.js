@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/AuthContext";
+import { isAdminRole } from "@/lib/auth/roles";
 import {
   Lock,
   User,
@@ -43,8 +44,8 @@ export default function LoginPage() {
       if (res.success) {
         setSuccessMsg(res.message || "Login berhasil!");
         setTimeout(() => {
-          if (res.data?.role === "admin") {
-            router.push("/dashboard");
+          if (isAdminRole(res.data?.role)) {
+            router.push("/admin");
           } else {
             router.push("/dashboard");
           }

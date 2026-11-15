@@ -1,0 +1,75 @@
+import { createClient } from "@/lib/supabase/client";
+
+export const dataProvider = {
+  // 1. Ambil daftar data (dengan pagination)
+  getList: async ({ resource, pagination, sorters }) => {
+    const supabase = createClient();
+    const { current = 1, pageSize = 10 } = pagination ?? {};
+
+    // Hitung range offset untuk PostgreSQL
+    const from = (current - 1) * pageSize;
+    const to = from + pageSize - 1;
+
+    let query = supabase.from(resource).select("*", { count: "exact" });
+
+    // Terapkan sorting jika ada
+    if (sorters && sorters.length > 0) {
+      sorters.forEach((sorter) => {
+        query = query.order(sorter.field, {
+          ascending: sorter.order === "asc",
+        });
+      });
+    }
+
+    // Terapkan pagination
+    const { data, count, error } = await query.range(from, to);
+
+    if (error) throw error;
+
+    return {
+      data: data || [],
+      total: count || 0,
+    };
+  },
+
+  // 2. Ambil 1 baris data
+  getOne: async ({ resource, id }) => {
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from(resource)
+      .select("*")
+      .eq(resource === "anggota" ? "id_internal" : resource === "agenda" ? "id_agenda" : "id_absensi", id)
+      .single();
+
+    if (error) throw error;
+    return { data };
+  },
+
+  // 3. Tambah data baru
+  create: async ({ resource, variables }) => {
+    const supabase = createClient();
+    const { data, error } = await supabase.from(resource).insert(variables).select().single();
+    if (error) throw error;
+    return { data };
+  },
+
+  // 4. Update data
+  update: async ({ resource, id, variables }) => {
+    const supabase = createClient();
+    const idField = resource === "anggota" ? "id_internal" : resource === "agenda" ? "id_agenda" : "id_absensi";
+    const { data, error } = await supabase.from(resource).update(variables).eq(idField, id).select().single();
+    if (error) throw error;
+    return { data };
+  },
+
+  // 5. Hapus data
+  deleteOne: async ({ resource, id }) => {
+    const supabase = createClient();
+    const idField = resource === "anggota" ? "id_internal" : resource === "agenda" ? "id_agenda" : "id_absensi";
+    const { data, error } = await supabase.from(resource).delete().eq(idField, id).select().single();
+    if (error) throw error;
+    return { data };
+  },
+
+  getApiUrl: () => process.env.NEXT_PUBLIC_SUPABASE_URL || "",
+};
