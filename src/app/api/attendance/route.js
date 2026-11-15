@@ -134,7 +134,7 @@ export async function POST(request) {
         // CHECK IF USER IS WITHIN RADIUS
         let jarak = null;
     
-        if(status_kehadiran === "Hadir") {
+        if(status_kehadiran === "hadir") {
             if (latitude_absen == null || longitude_absen == null) {
                 return NextResponse.json(
                     {
@@ -320,7 +320,7 @@ export async function GET() {
             .from("absensi")
             .select("id_absensi", {count : "exact", head : true})
             .eq("id_internal", account.id_internal)
-            .eq("status_kehadiran", "izin")
+            .eq("status_kehadiran", "Izin")
             .gte("waktu_absensi", awalBulan.toISOString())
             .lt("waktu_absensi", awalBulanDepan.toISOString());
 
@@ -328,7 +328,7 @@ export async function GET() {
             .from("absensi")
             .select("id_absensi", {count : "exact", head : true})
             .eq("id_internal", account.id_internal)
-            .eq("status_kehadiran", "hadir")
+            .eq("status_kehadiran", "Hadir")
             .gte("waktu_absensi", awalBulan.toISOString())
             .lt("waktu_absensi", awalBulanDepan.toISOString());
 
@@ -354,10 +354,10 @@ export async function GET() {
                 success : true,
                 data : {
                     history,
-                    leave_history : {
-                        bulan : `${tahun} -  ${String(bulan + 1).padStart(2, "0")}`,
-                        jumlahIzin : jumlahIzin,
-                        jumlahHadir : jumlahHadir,
+                    leave_summary : {
+                        bulan : `${tahun}-${String(bulan + 1).padStart(2, "0")}`,
+                        jumlah : jumlahIzin,
+                        total_hadir : jumlahHadir,
                         batas : BATAS_IZIN,
                         sisa : Math.max(BATAS_IZIN - jumlahIzin, 0),
                         status : statusIzin,

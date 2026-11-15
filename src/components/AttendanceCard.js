@@ -64,7 +64,7 @@ export default function AttendanceCard({ agenda: propAgenda, onSuccess }) {
   const [selectedAgendaId, setSelectedAgendaId] = useState(null);
   const [loading, setLoading] = useState(Boolean(!propAgenda));
   const [submit, setSubmit] = useState(false);
-  const [statusKehadiran, setStatusKehadiran] = useState("Hadir");
+  const [statusKehadiran, setStatusKehadiran] = useState("hadir");
   const [userLocation, setUserLocation] = useState(null);
   const [locationLoading, setLocationLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState(null);
@@ -204,7 +204,7 @@ export default function AttendanceCard({ agenda: propAgenda, onSuccess }) {
     let lat = userLocation?.latitude;
     let lng = userLocation?.longitude;
 
-    if (statusKehadiran === "Hadir") {
+    if (statusKehadiran === "hadir") {
       if (!navigator.geolocation) {
         setErrorMsg("Browser tidak mendukung geolocation. Gunakan browser lain atau aktifkan GPS.");
         return;
@@ -403,7 +403,7 @@ export default function AttendanceCard({ agenda: propAgenda, onSuccess }) {
                 Status Kehadiran
               </label>
               <div className="grid grid-cols-3 gap-2">
-                {["Hadir", "Izin", "Sakit"].map((status) => {
+                {["hadir", "izin", "sakit"].map((status) => {
                   const isSelected = statusKehadiran === status;
                   return (
                     <button
@@ -427,7 +427,7 @@ export default function AttendanceCard({ agenda: propAgenda, onSuccess }) {
             </div>
 
             {/* Geolocation Radius Checker (For Hadir) */}
-            {statusKehadiran === "Hadir" && (
+            {statusKehadiran === "hadir" && (
               <div className="p-3.5 bg-[#f5f5f7] rounded-xl border border-[#e5e5ea] space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-medium text-[#7a7a7a]">Validasi GPS Presensi</span>
@@ -482,7 +482,7 @@ export default function AttendanceCard({ agenda: propAgenda, onSuccess }) {
             )}
 
             {/* Explanatory note for Izin / Sakit */}
-            {statusKehadiran !== "Hadir" && (
+            {statusKehadiran !== "hadir" && (
               <div className="p-3 bg-[#f5f5f7] rounded-xl border border-[#e5e5ea] flex items-start gap-2 text-xs text-[#7a7a7a]">
                 <ShieldCheck className="w-4 h-4 text-[#0C98F4] shrink-0 mt-0.5" />
                 <span>
@@ -505,9 +505,9 @@ export default function AttendanceCard({ agenda: propAgenda, onSuccess }) {
             {/* Submit Button */}
             <button
               type="submit"
-              disabled={submit || locationLoading || (statusKehadiran === "Hadir" && isOutsideRadius)}
+              disabled={submit || locationLoading || (statusKehadiran === "hadir" && isOutsideRadius)}
               className={`w-full min-h-[44px] py-3 px-4 rounded-xl text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-all shadow-sm ${
-                statusKehadiran === "Hadir" && isOutsideRadius
+                statusKehadiran === "hadir" && isOutsideRadius
                   ? "bg-zinc-300 text-zinc-500 cursor-not-allowed"
                   : "btn-primary"
               }`}
@@ -521,7 +521,7 @@ export default function AttendanceCard({ agenda: propAgenda, onSuccess }) {
                 <>
                   <Navigation className="w-4 h-4" />
                   <span>
-                    {statusKehadiran === "Hadir" && isOutsideRadius
+                    {statusKehadiran === "hadir" && isOutsideRadius
                       ? "Di Luar Radius Presensi"
                       : "Kirim Presensi Sekarang"}
                   </span>

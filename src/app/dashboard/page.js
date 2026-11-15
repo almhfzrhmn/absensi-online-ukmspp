@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { useAuth } from "@/lib/auth/AuthContext";
 import GlobalNavbar from "@/src/components/GlobalNavbar";
 import SubNavbar from "@/src/components/SubNavbar";
@@ -10,32 +9,87 @@ import Footer from "@/src/components/Footer";
 import AttendanceCard from "@/src/components/AttendanceCard";
 import {
   User,
-  ShieldCheck,
-  Calendar,
   Clock,
-  MapPin,
-  FileSpreadsheet,
   Bell,
-  AlertOctagon,
   CheckCircle2,
   LogOut,
-  Sparkles,
-  Award,
-  ChevronRight,
   Navigation,
 } from "lucide-react";
+
+const STATUS_STYLE = {
+  Hadir: "bg-emerald-100 text-emerald-800",
+  Izin: "bg-blue-100 text-blue-800",
+  Sakit: "bg-amber-100 text-amber-800",
+  Absen: "bg-red-100 text-red-800",
+};
+
+function formatWaktu(iso) {
+  if (!iso) return "-";
+  return `${new Date(iso).toLocaleString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Asia/Jakarta",
+  })} WIB`;
+}
+
+function keteranganRiwayat(item) {
+  return item.jarak_meter != null ? `${item.jarak_meter}m dari pusat` : item.status_kehadiran;
+}
 
 export default function DashboardPage() {
   const { user, loading, logout } = useAuth();
   const router = useRouter();
 
   const [activeTab, setActiveTab] = useState("presensi"); // 'presensi' | 'riwayat' | 'pengumuman' | 'profil'
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState(null);
+  const [history, setHistory] = useState([]);
+  const [leaveSummary,setLeaveSummary] = useState(null);
+  const [refreshKey, setRefreshKey] = useState(0); // dinaikkan setelah absen berhasil → refetch
 
+  // Guard: lempar ke login kalau tidak ada user
   useEffect(() => {
     if (!loading && !user) {
       router.push("/auth/login");
     }
   }, [user, loading, router]);
+
+  // Ambil riwayat + indikator izin dari GET /api/attendance
+  useEffect(() => {
+    if (!user) return;
+
+    let ignore = false;
+
+    (async () => {
+      try {
+        const res = await fetch("/api/attendance");
+        const body = await res.json();
+
+        if (!res.ok || !body.success) {
+          throw new Error(
+            body.message || "Gagal mengambil data riwayat kehadiran"
+          );
+        }
+
+        if (!ignore) {
+          setHistory(body.data.history);
+          setLeaveSummary(body.data.leave_summary);
+          setErrorMsg(null);
+        }
+      } catch (error) {
+        if (!ignore) setErrorMsg(error.message);
+      } finally {
+        if (!ignore) setIsLoading(false);
+      }
+    })();
+
+    return () => {
+      ignore = true;
+    };
+  }, [user, refreshKey]);
 
   if (loading) {
     return (
@@ -50,39 +104,16 @@ export default function DashboardPage() {
 
   if (!user) return null;
 
-  // Mock leave & attendance data for current member
-  // TODO : BUAT INDIKATOR KEHADIRAN DENGAN DATA DINAMIS  
-  const leaveCountThisMonth = 1; // 0-1: Aman, 2: Perhatian, 3: Batas
-  const leaveIndicator =
-    leaveCountThisMonth <= 1
-      ? { label: "Aman", color: "emerald", desc: `${leaveCountThisMonth}/3 Izin bulan ini` }
-      : leaveCountThisMonth === 2
-      ? { label: "Perhatian", color: "amber", desc: "2/3 Izin bulan ini (Mendekati batas)" }
-      : { label: "Batas Tercapai", color: "red", desc: "3/3 Izin bulan ini (Dapat diterbitkan SP)" };
+  // Indikator izin dinamis dari GET /api/attendance (0-1 Aman, 2 Perhatian, 3+ Batas)
+  const leaveCount = leaveSummary?.jumlah ?? 0;
+  const leaveLimit = leaveSummary?.batas ?? 3;
 
-  const personalHistory = [
-    {
-      id: "att-1",
-      title: "Gladi Bersih Pagelaran Seni",
-      date: "28 Sep 2026 • 09:12 WIB",
-      status: "Hadir",
-      distance: "42m dari pusat",
-    },
-    {
-      id: "att-2",
-      title: "Latihan Tari Seudati",
-      date: "21 Sep 2026 • 15:45 WIB",
-      status: "Hadir",
-      distance: "68m dari pusat",
-    },
-    {
-      id: "att-3",
-      title: "Rapat Koordinasi Angkatan",
-      date: "14 Sep 2026 • 10:00 WIB",
-      status: "Izin",
-      distance: "Izin Praktikum",
-    },
-  ];
+  const leaveIndicator = 
+    leaveCount <=1
+      ? {label : "Aman", color : "emerald", desc : `${leaveCount} / ${leaveLimit} Izin Bulan ini`}
+      : leaveCount === 2
+      ? {label : "Perhatian", color :"amber", desc : `${leaveCount} / ${leaveLimit} Izin Bulan Ini (Mendekati Batas)`}
+      : {label : "Batas Tercapai", color : "red", desc : `${leaveCount} / ${leaveLimit} Izin Bulan Ini (Batas Tercapai)`};
 
   const announcements = [
     // TODO : IMPLEMENTASIKAN ANNOUNCEMENT DENGAN DATA ASLI
@@ -175,7 +206,7 @@ export default function DashboardPage() {
                 <span className="text-[11px] text-[#7a7a7a] block">{leaveIndicator.desc}</span>
               </div>
               <div className="w-10 h-10 rounded-xl bg-white border border-[#e5e5ea] flex items-center justify-center font-bold text-sm text-[#1d1d1f]">
-                {leaveCountThisMonth}/3
+                {leaveCount} / {leaveLimit}
               </div>
             </div>
 
@@ -227,7 +258,7 @@ export default function DashboardPage() {
                   </span>
                 </div>
 
-                <AttendanceCard />
+                <AttendanceCard onSuccess={() => setRefreshKey((k) => k + 1)} />
               </div>
             </div>
 
@@ -277,21 +308,36 @@ export default function DashboardPage() {
             <h3 className="text-lg font-semibold text-[#1d1d1f] mb-4">
               Riwayat Kehadiran Pribadi
             </h3>
+
+            {isLoading && (
+              <p className="text-xs text-[#7a7a7a]">Memuat riwayat kehadiran...</p>
+            )}
+
+            {errorMsg && (
+              <div className="mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                {errorMsg}
+              </div>
+            )}
+
+            {!isLoading && !errorMsg && history.length === 0 && (
+              <p className="text-xs text-[#7a7a7a]">Belum ada riwayat kehadiran.</p>
+            )}
+
             <div className="divide-y divide-[#f0f0f0]">
-              {personalHistory.map((item) => (
-                <div key={item.id} className="py-4 flex items-center justify-between gap-4">
+              {history.map((item) => (
+                <div key={item.id_absensi} className="py-4 flex items-center justify-between gap-4">
                   <div>
-                    <h4 className="font-semibold text-sm text-[#1d1d1f]">{item.title}</h4>
-                    <p className="text-xs text-[#7a7a7a] mt-0.5">{item.date} • {item.distance}</p>
+                    <h4 className="font-semibold text-sm text-[#1d1d1f]">{item.nama_kegiatan}</h4>
+                    <p className="text-xs text-[#7a7a7a] mt-0.5">
+                      {formatWaktu(item.waktu_absensi)} • {keteranganRiwayat(item)}
+                    </p>
                   </div>
                   <span
                     className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                      item.status === "Hadir"
-                        ? "bg-emerald-100 text-emerald-800"
-                        : "bg-blue-100 text-blue-800"
+                      STATUS_STYLE[item.status_kehadiran] || "bg-zinc-100 text-zinc-600"
                     }`}
                   >
-                    {item.status}
+                    {item.status_kehadiran}
                   </span>
                 </div>
               ))}
