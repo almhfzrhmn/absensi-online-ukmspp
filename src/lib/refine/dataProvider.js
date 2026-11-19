@@ -2,15 +2,27 @@ import { createClient } from "@/lib/supabase/client";
 
 export const dataProvider = {
   // 1. Ambil daftar data (dengan pagination)
-  getList: async ({ resource, pagination, sorters }) => {
+  getList: async ({ resource, pagination, sorters, filters }) => {
     const supabase = createClient();
-    const { current = 1, pageSize = 10 } = pagination ?? {};
+    const { currentPage = 1, pageSize = 10 } = pagination ?? {};
 
     // Hitung range offset untuk PostgreSQL
-    const from = (current - 1) * pageSize;
+    const from = (currentPage - 1) * pageSize;
     const to = from + pageSize - 1;
 
     let query = supabase.from(resource).select("*", { count: "exact" });
+
+    if (filters && filters.length > 0) {
+      filters.forEach((filter) => {
+        if ("field" in filter && filter.value !== undefined && filter.value !== "") {
+          if (filter.operator === "contains") {
+            query = query.ilike(filter.field, `%${filter.value}%`);
+          } else if (filter.operator === "eq") {
+            query = query.eq(filter.field, filter.value);
+          }
+        }
+      });
+    }
 
     // Terapkan sorting jika ada
     if (sorters && sorters.length > 0) {

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { updateSession } from "@/lib/supabase/updateSession";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { getRouteRedirect } from "@/lib/auth/roles";
+import {createAdminClient} from "@/lib/supabase/admin.js";
+import {getRouteRedirect} from "@/lib/auth/roles";
 
 export async function proxy(request) {
     // Get active user and response with new token
