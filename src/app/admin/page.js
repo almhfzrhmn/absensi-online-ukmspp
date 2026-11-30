@@ -15,17 +15,26 @@ import {
 
 export default function AdminDashboardPage() {
   // Mengambil ringkasan dari 3 tabel via Refine useList
-  const { data: anggotaData, isLoading: loadingAnggota } = useList({
+  const {
+    result: anggotaData,
+    query: { isLoading: loadingAnggota },
+  } = useList({
     resource: "anggota",
     pagination: { pageSize: 1 },
   });
 
-  const { data: agendaData, isLoading: loadingAgenda } = useList({
+  const {
+    result: agendaData,
+    query: { isLoading: loadingAgenda },
+  } = useList({
     resource: "agenda",
     pagination: { pageSize: 1 },
   });
 
-  const { data: absensiData, isLoading: loadingAbsensi } = useList({
+  const {
+    result: absensiData,
+    query: { isLoading: loadingAbsensi },
+  } = useList({
     resource: "absensi",
     sorters: [{ field: "waktu_absensi", order: "desc" }],
     pagination: { pageSize: 5 },
