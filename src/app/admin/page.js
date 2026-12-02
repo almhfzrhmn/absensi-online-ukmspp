@@ -38,6 +38,7 @@ export default function AdminDashboardPage() {
     resource: "absensi",
     sorters: [{ field: "waktu_absensi", order: "desc" }],
     pagination: { pageSize: 5 },
+    meta: { select: "*, anggota(nama)" },
   });
 
   const totalAnggota = anggotaData?.total ?? 0;
@@ -176,7 +177,7 @@ export default function AdminDashboardPage() {
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-[#e5e5ea] text-[#7a7a7a] font-medium">
-                  <th className="pb-3">ID Internal Anggota</th>
+                  <th className="pb-3">Nama Anggota</th>
                   <th className="pb-3">Waktu Presensi</th>
                   <th className="pb-3">Status</th>
                   <th className="pb-3">Status Lokasi</th>
@@ -185,8 +186,8 @@ export default function AdminDashboardPage() {
               <tbody className="divide-y divide-[#e5e5ea]/60">
                 {absensiData?.data?.map((item) => (
                   <tr key={item.id_absensi} className="hover:bg-[#f5f5f7]/50">
-                    <td className="py-3 font-mono font-medium text-[#1d1d1f]">
-                      {item.id_internal.substring(0, 8)}...
+                    <td className="py-3 font-medium text-[#1d1d1f]">
+                      {item.anggota?.nama ?? "Nama tidak tersedia"}
                     </td>
                     <td className="py-3 text-[#555555]">
                       {new Date(item.waktu_absensi).toLocaleString("id-ID", {

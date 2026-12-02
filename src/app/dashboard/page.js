@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/AuthContext";
-import GlobalNavbar from "@/src/components/GlobalNavbar";
 import SubNavbar from "@/src/components/SubNavbar";
 import Footer from "@/src/components/Footer";
 import AttendanceCard from "@/src/components/AttendanceCard";
@@ -137,7 +136,6 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f5f5f7]">
-      <GlobalNavbar />
       <SubNavbar />
 
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
