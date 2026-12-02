@@ -1,7 +1,7 @@
 "use client";
 
-import { useTable } from "@refinedev/core";
-import { useState } from "react";
+import { useTable, useUpdate } from "@refinedev/core";
+import { useState, useEffect } from "react";
 import Link from "next/link";
 import {
   Users,
@@ -15,12 +15,17 @@ import {
   Sparkles,
   Phone,
   Mail,
+  Edit,
+  ChevronDown,
+  Loader2,
 } from "lucide-react";
 
 export default function AnggotaListPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedStatus, setSelectedStatus] = useState("");
   const [selectedJenis, setSelectedJenis] = useState("");
+  const [quickStatusOpen, setQuickStatusOpen] = useState(null); // id_internal yang sedang buka dropdown
+  const [updatingStatusId, setUpdatingStatusId] = useState(null); // id_internal yang sedang update status
 
   // Hook Refine: otomatis mengurus pagination, sorting, dan filter data
   const {
@@ -37,6 +42,43 @@ export default function AnggotaListPage() {
       initial: [{ field: "nama", order: "asc" }],
     },
   });
+
+  // Hook untuk Quick Status Update
+  const { mutate: updateStatus } = useUpdate();
+
+  // Handler Quick Status Change
+  const handleQuickStatusChange = (idInternal, newStatus) => {
+    setUpdatingStatusId(idInternal);
+    updateStatus(
+      {
+        resource: "anggota",
+        id: idInternal,
+        values: { status_keanggotaan: newStatus },
+      },
+      {
+        onSuccess: () => {
+          setQuickStatusOpen(null);
+          setUpdatingStatusId(null);
+        },
+        onError: () => {
+          setUpdatingStatusId(null);
+        },
+      }
+    );
+  };
+
+  // Tutup dropdown saat klik di luar
+  const handleClickOutside = (e) => {
+    if (!e.target.closest(".quick-status-wrapper")) {
+      setQuickStatusOpen(null);
+    }
+  };
+
+  // Effect untuk click outside
+  useEffect(() => {
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   // Handler Pencarian
   const handleSearch = (e) => {
@@ -163,6 +205,7 @@ export default function AnggotaListPage() {
                   <th className="py-3.5 px-6">Fakultas / Jurusan</th>
                   <th className="py-3.5 px-6">Jenis Anggota</th>
                   <th className="py-3.5 px-6">Status Keanggotaan</th>
+                  <th className="py-3.5 px-6 text-center">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#e5e5ea]">
@@ -239,6 +282,65 @@ export default function AnggotaListPage() {
                         )}
                         <span>{member.status_keanggotaan}</span>
                       </span>
+                    </td>
+
+                    {/* Aksi: Edit & Quick Status */}
+                    <td className="py-4 px-6">
+                      <div className="flex items-center justify-center gap-2">
+                        {/* Tombol Edit */}
+                        <Link
+                          href={`/admin/anggota/edit/${member.id_internal}`}
+                          className="p-2 rounded-lg bg-[#f5f5f7] text-[#555555] hover:bg-[#0C98F4] hover:text-white transition-colors"
+                          title="Edit Data Anggota"
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Link>
+
+                        {/* Quick Status Dropdown */}
+                        <div className="quick-status-wrapper relative">
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setQuickStatusOpen((prev) => (prev === member.id_internal ? null : member.id_internal));
+                            }}
+                            disabled={updatingStatusId === member.id_internal}
+                            className="p-2 rounded-lg bg-[#f5f5f7] text-[#555555] hover:bg-[#e5e5ea] transition-colors disabled:opacity-50 flex items-center gap-1"
+                            title="Ubah Status Cepat"
+                          >
+                            <ChevronDown className={`w-4 h-4 transition-transform ${quickStatusOpen === member.id_internal ? "rotate-180" : ""}`} />
+                            {updatingStatusId === member.id_internal && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                          </button>
+
+                          {quickStatusOpen === member.id_internal && (
+                            <div className="absolute right-0 top-full mt-1.5 z-10 min-w-[140px] apple-card bg-white border border-[#e5e5ea] rounded-xl shadow-lg py-1 animate-in fade-in-50 duration-100">
+                              <button
+                                onClick={() => handleQuickStatusChange(member.id_internal, "Aktif")}
+                                disabled={updatingStatusId === member.id_internal || member.status_keanggotaan === "Aktif"}
+                                className="w-full px-3 py-2 text-left text-xs text-[#1d1d1f] hover:bg-emerald-50 hover:text-emerald-700 transition-colors disabled:opacity-40 flex items-center gap-2"
+                              >
+                                <UserCheck className="w-3.5 h-3.5 text-emerald-600" />
+                                <span>Aktif</span>
+                              </button>
+                              <button
+                                onClick={() => handleQuickStatusChange(member.id_internal, "Tidak Aktif")}
+                                disabled={updatingStatusId === member.id_internal || member.status_keanggotaan === "Tidak Aktif"}
+                                className="w-full px-3 py-2 text-left text-xs text-[#1d1d1f] hover:bg-amber-50 hover:text-amber-700 transition-colors disabled:opacity-40 flex items-center gap-2"
+                              >
+                                <UserX className="w-3.5 h-3.5 text-amber-600" />
+                                <span>Tidak Aktif</span>
+                              </button>
+                              <button
+                                onClick={() => handleQuickStatusChange(member.id_internal, "Alumni")}
+                                disabled={updatingStatusId === member.id_internal || member.status_keanggotaan === "Alumni"}
+                                className="w-full px-3 py-2 text-left text-xs text-[#1d1d1f] hover:bg-gray-50 hover:text-gray-700 transition-colors disabled:opacity-40 flex items-center gap-2"
+                              >
+                                <GraduationCap className="w-3.5 h-3.5 text-gray-600" />
+                                <span>Alumni</span>
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      </div>
                     </td>
                   </tr>
                 ))}

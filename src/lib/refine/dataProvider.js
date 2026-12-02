@@ -60,9 +60,12 @@ export const dataProvider = {
       .from(resource)
       .select("*")
       .eq(resource === "anggota" ? "id_internal" : resource === "agenda" ? "id_agenda" : "id_absensi", id)
-      .single();
+      .maybeSingle();
 
     if (error) throw error;
+    if (!data) {
+      throw new Error(`Record not found: ${resource} with id ${id}`);
+    }
     return { data };
   },
 
@@ -78,8 +81,27 @@ export const dataProvider = {
   update: async ({ resource, id, variables }) => {
     const supabase = createClient();
     const idField = resource === "anggota" ? "id_internal" : resource === "agenda" ? "id_agenda" : "id_absensi";
-    const { data, error } = await supabase.from(resource).update(variables).eq(idField, id).select().single();
+    
+    console.log("UPDATE DEBUG :", {
+      resource,
+      id,
+      idField,
+      variables
+    });
+    
+    const { data, error } = await supabase
+      .from(resource)
+      .update(variables)
+      .eq(idField, id)
+      .select()
+      .maybeSingle();
+
+      // DEBUGGING LINE
+      console.log("UPDATE RESULT :", {data, error});
     if (error) throw error;
+    if (!data) {
+      throw new Error(`Record not found for update: ${resource} with id ${id}`);
+    }
     return { data };
   },
 
@@ -87,8 +109,11 @@ export const dataProvider = {
   deleteOne: async ({ resource, id }) => {
     const supabase = createClient();
     const idField = resource === "anggota" ? "id_internal" : resource === "agenda" ? "id_agenda" : "id_absensi";
-    const { data, error } = await supabase.from(resource).delete().eq(idField, id).select().single();
+    const { data, error } = await supabase.from(resource).delete().eq(idField, id).select().maybeSingle();
     if (error) throw error;
+    if (!data) {
+      throw new Error(`Record not found for delete: ${resource} with id ${id}`);
+    }
     return { data };
   },
 

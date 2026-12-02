@@ -50,6 +50,8 @@ export default function AdminLayout({ children }) {
         {
           name: "anggota",
           list: "/admin/anggota",
+          create: "/admin/anggota/create",
+          edit: "/admin/anggota/edit/:id",
         },
       ]}
     >
