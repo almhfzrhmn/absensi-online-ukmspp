@@ -1,5 +1,4 @@
 import Link from "next/link";
-import GlobalNavbar from "@/src/components/GlobalNavbar";
 import SubNavbar from "@/src/components/SubNavbar";
 import Footer from "@/src/components/Footer";
 import AttendanceCard from "../components/AttendanceCard";
@@ -12,10 +11,6 @@ export default function Home() {
   
   return (
     <div className="min-h-screen flex flex-col bg-white">
-      {/* 1. Global Navigation Bar (Black 44px) */}
-      <GlobalNavbar />
-
-      {/* 2. Sub Navigation Bar (Frosted 52px) */}
       <SubNavbar />
 
       <main className="flex-1">
