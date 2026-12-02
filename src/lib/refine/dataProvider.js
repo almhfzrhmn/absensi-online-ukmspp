@@ -21,6 +21,10 @@ export const dataProvider = {
             query = query.ilike(filter.field, `%${filter.value}%`);
           } else if (filter.operator === "eq") {
             query = query.eq(filter.field, filter.value);
+          } else if (filter.operator === "gte") {
+            query = query.gte(filter.field, filter.value);
+          } else if (filter.operator === "lte") {
+            query = query.lte(filter.field, filter.value);
           }
         }
       });
@@ -35,8 +39,11 @@ export const dataProvider = {
       });
     }
 
-    // Terapkan pagination
-    const { data, count, error } = await query.range(from, to);
+    // Terapkan pagination (kecuali mode === "off", misal untuk export Excel)
+    const { data, count, error } =
+      pagination?.mode === "off"
+        ? await query
+        : await query.range(from, to);
 
     if (error) throw error;
 
