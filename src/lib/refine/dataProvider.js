@@ -2,7 +2,7 @@ import { createClient } from "@/lib/supabase/client";
 
 export const dataProvider = {
   // 1. Ambil daftar data (dengan pagination)
-  getList: async ({ resource, pagination, sorters, filters }) => {
+  getList: async ({ resource, pagination, sorters, filters, meta }) => {
     const supabase = createClient();
     const { currentPage = 1, pageSize = 10 } = pagination ?? {};
 
@@ -10,7 +10,9 @@ export const dataProvider = {
     const from = (currentPage - 1) * pageSize;
     const to = from + pageSize - 1;
 
-    let query = supabase.from(resource).select("*", { count: "exact" });
+    let query = supabase
+      .from(resource)
+      .select(meta?.select ?? "*", { count: "exact" });
 
     if (filters && filters.length > 0) {
       filters.forEach((filter) => {
