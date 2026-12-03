@@ -20,8 +20,11 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="id" className="h-full scroll-smooth antialiased">
-      <body className="min-h-full flex flex-col bg-white text-[#1d1d1f] selection:bg-[#0C98F4]/20 selection:text-[#0C98F4]">
+    <html lang="id" className="h-full scroll-smooth antialiased" suppressHydrationWarning>
+      <body
+        className="min-h-full flex flex-col bg-white text-[#1d1d1f] selection:bg-[#0C98F4]/20 selection:text-[#0C98F4]"
+        suppressHydrationWarning
+      >
         <Providers>{children}</Providers>
       </body>
     </html>

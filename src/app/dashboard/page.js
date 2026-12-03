@@ -1,41 +1,121 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/AuthContext";
-import GlobalNavbar from "@/src/components/GlobalNavbar";
 import SubNavbar from "@/src/components/SubNavbar";
 import Footer from "@/src/components/Footer";
 import AttendanceCard from "@/src/components/AttendanceCard";
 import {
   User,
-  ShieldCheck,
-  Calendar,
   Clock,
-  MapPin,
-  FileSpreadsheet,
   Bell,
-  AlertOctagon,
   CheckCircle2,
   LogOut,
-  Sparkles,
-  Award,
-  ChevronRight,
   Navigation,
+  ArrowRight,
 } from "lucide-react";
+
+const STATUS_STYLE = {
+  Hadir: "bg-emerald-100 text-emerald-800",
+  Izin: "bg-blue-100 text-blue-800",
+  Sakit: "bg-amber-100 text-amber-800",
+  Absen: "bg-red-100 text-red-800",
+};
+
+function formatWaktu(iso) {
+  if (!iso) return "-";
+  return `${new Date(iso).toLocaleString("id-ID", {
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+    timeZone: "Asia/Jakarta",
+  })} WIB`;
+}
+
+function keteranganRiwayat(item) {
+  return item.jarak_meter != null ? `${item.jarak_meter}m dari pusat` : item.status_kehadiran;
+}
 
 export default function DashboardPage() {
   const { user, loading, logout } = useAuth();
   const router = useRouter();
 
   const [activeTab, setActiveTab] = useState("presensi"); // 'presensi' | 'riwayat' | 'pengumuman' | 'profil'
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState(null);
+  const [history, setHistory] = useState([]);
+  const [leaveSummary,setLeaveSummary] = useState(null);
+  const [announcements, setAnnouncements] = useState([]);
+  const [loadingAnnouncements, setLoadingAnnouncements] = useState(true);
+  const [refreshKey, setRefreshKey] = useState(0); // dinaikkan setelah absen berhasil → refetch
 
+  // Guard: lempar ke login kalau tidak ada user
   useEffect(() => {
     if (!loading && !user) {
       router.push("/auth/login");
     }
   }, [user, loading, router]);
+
+  // Ambil riwayat + indikator izin dari GET /api/attendance
+  useEffect(() => {
+    if (!user) return;
+
+    let ignore = false;
+
+    (async () => {
+      try {
+        const res = await fetch("/api/attendance");
+        const body = await res.json();
+
+        if (!res.ok || !body.success) {
+          throw new Error(
+            body.message || "Gagal mengambil data riwayat kehadiran"
+          );
+        }
+
+        if (!ignore) {
+          setHistory(body.data.history);
+          setLeaveSummary(body.data.leave_summary);
+          setErrorMsg(null);
+        }
+      } catch (error) {
+        if (!ignore) setErrorMsg(error.message);
+      } finally {
+        if (!ignore) setIsLoading(false);
+      }
+    })();
+
+    return () => {
+      ignore = true;
+    };
+  }, [user, refreshKey]);
+
+  useEffect(() => {
+    if (!user) return;
+    let ignore = false;
+
+    (async () => {
+      try {
+        const res = await fetch("/api/pengumuman");
+        const body = await res.json();
+        if (res.ok && body.success && !ignore) {
+          setAnnouncements(body.data || []);
+        }
+      } catch {
+        // Kegagalan pengumuman tidak memblokir fitur presensi utama
+      } finally {
+        if (!ignore) setLoadingAnnouncements(false);
+      }
+    })();
+
+    return () => {
+      ignore = true;
+    };
+  }, [user]);
 
   if (loading) {
     return (
@@ -50,63 +130,19 @@ export default function DashboardPage() {
 
   if (!user) return null;
 
-  // Mock leave & attendance data for current member
-  // TODO : BUAT INDIKATOR KEHADIRAN DENGAN DATA DINAMIS  
-  const leaveCountThisMonth = 1; // 0-1: Aman, 2: Perhatian, 3: Batas
-  const leaveIndicator =
-    leaveCountThisMonth <= 1
-      ? { label: "Aman", color: "emerald", desc: `${leaveCountThisMonth}/3 Izin bulan ini` }
-      : leaveCountThisMonth === 2
-      ? { label: "Perhatian", color: "amber", desc: "2/3 Izin bulan ini (Mendekati batas)" }
-      : { label: "Batas Tercapai", color: "red", desc: "3/3 Izin bulan ini (Dapat diterbitkan SP)" };
+  // Indikator izin dinamis dari GET /api/attendance (0-1 Aman, 2 Perhatian, 3+ Batas)
+  const leaveCount = leaveSummary?.jumlah ?? 0;
+  const leaveLimit = leaveSummary?.batas ?? 3;
 
-  const personalHistory = [
-    {
-      id: "att-1",
-      title: "Gladi Bersih Pagelaran Seni",
-      date: "28 Sep 2026 • 09:12 WIB",
-      status: "Hadir",
-      distance: "42m dari pusat",
-    },
-    {
-      id: "att-2",
-      title: "Latihan Tari Seudati",
-      date: "21 Sep 2026 • 15:45 WIB",
-      status: "Hadir",
-      distance: "68m dari pusat",
-    },
-    {
-      id: "att-3",
-      title: "Rapat Koordinasi Angkatan",
-      date: "14 Sep 2026 • 10:00 WIB",
-      status: "Izin",
-      distance: "Izin Praktikum",
-    },
-  ];
-
-  const announcements = [
-    // TODO : IMPLEMENTASIKAN ANNOUNCEMENT DENGAN DATA ASLI
-    {
-      id: "ann-1",
-      title: "Pemberitahuan Latihan Gabungan Persiapan Dies Natalis USK",
-      date: "03 Oktober 2026",
-      author: "Sekretaris Umum",
-      content:
-        "Diharapkan seluruh anggota aktif (Tetap & Muda) hadir tepat waktu di Gelanggang USK pukul 08.00 WIB dengan mengenakan pakaian latihan resmi.",
-    },
-    {
-      id: "ann-2",
-      title: "Pembaruan Kebijakan Batas Izin Bulanan",
-      date: "01 Oktober 2026",
-      author: "Pengurus Harian UKM SPP",
-      content:
-        "Sesuai AD/ART, batas toleransi izin anggota maksimal 3 kali dalam satu bulan kalender. Anggota yang melebihi batas akan menerima Surat Peringatan (SP).",
-    },
-  ];
+  const leaveIndicator = 
+    leaveCount <=1
+      ? {label : "Aman", color : "emerald", desc : `${leaveCount} / ${leaveLimit} Izin Bulan ini`}
+      : leaveCount === 2
+      ? {label : "Perhatian", color :"amber", desc : `${leaveCount} / ${leaveLimit} Izin Bulan Ini (Mendekati Batas)`}
+      : {label : "Batas Tercapai", color : "red", desc : `${leaveCount} / ${leaveLimit} Izin Bulan Ini (Batas Tercapai)`};
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f5f5f7]">
-      <GlobalNavbar />
       <SubNavbar />
 
       <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
@@ -175,7 +211,7 @@ export default function DashboardPage() {
                 <span className="text-[11px] text-[#7a7a7a] block">{leaveIndicator.desc}</span>
               </div>
               <div className="w-10 h-10 rounded-xl bg-white border border-[#e5e5ea] flex items-center justify-center font-bold text-sm text-[#1d1d1f]">
-                {leaveCountThisMonth}/3
+                {leaveCount} / {leaveLimit}
               </div>
             </div>
 
@@ -227,7 +263,7 @@ export default function DashboardPage() {
                   </span>
                 </div>
 
-                <AttendanceCard />
+                <AttendanceCard onSuccess={() => setRefreshKey((k) => k + 1)} />
               </div>
             </div>
 
@@ -277,21 +313,36 @@ export default function DashboardPage() {
             <h3 className="text-lg font-semibold text-[#1d1d1f] mb-4">
               Riwayat Kehadiran Pribadi
             </h3>
+
+            {isLoading && (
+              <p className="text-xs text-[#7a7a7a]">Memuat riwayat kehadiran...</p>
+            )}
+
+            {errorMsg && (
+              <div className="mb-4 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                {errorMsg}
+              </div>
+            )}
+
+            {!isLoading && !errorMsg && history.length === 0 && (
+              <p className="text-xs text-[#7a7a7a]">Belum ada riwayat kehadiran.</p>
+            )}
+
             <div className="divide-y divide-[#f0f0f0]">
-              {personalHistory.map((item) => (
-                <div key={item.id} className="py-4 flex items-center justify-between gap-4">
+              {history.map((item) => (
+                <div key={item.id_absensi} className="py-4 flex items-center justify-between gap-4">
                   <div>
-                    <h4 className="font-semibold text-sm text-[#1d1d1f]">{item.title}</h4>
-                    <p className="text-xs text-[#7a7a7a] mt-0.5">{item.date} • {item.distance}</p>
+                    <h4 className="font-semibold text-sm text-[#1d1d1f]">{item.nama_kegiatan}</h4>
+                    <p className="text-xs text-[#7a7a7a] mt-0.5">
+                      {formatWaktu(item.waktu_absensi)} • {keteranganRiwayat(item)}
+                    </p>
                   </div>
                   <span
                     className={`px-3 py-1 rounded-full text-xs font-semibold ${
-                      item.status === "Hadir"
-                        ? "bg-emerald-100 text-emerald-800"
-                        : "bg-blue-100 text-blue-800"
+                      STATUS_STYLE[item.status_kehadiran] || "bg-zinc-100 text-zinc-600"
                     }`}
                   >
-                    {item.status}
+                    {item.status_kehadiran}
                   </span>
                 </div>
               ))}
@@ -302,25 +353,55 @@ export default function DashboardPage() {
         {/* Tab 3: Pengumuman */}
         {activeTab === "pengumuman" && (
           <div className="space-y-4">
-            {announcements.map((ann) => (
-              <div
-                key={ann.id}
-                className="apple-card p-6 sm:p-8 bg-white border border-[#e5e5ea] rounded-3xl"
+            <div className="flex items-center justify-between px-1">
+              <h3 className="text-sm font-semibold text-[#1d1d1f]">
+                Pengumuman Terbaru ({announcements.length})
+              </h3>
+              <Link
+                href="/announcement"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0C98F4] hover:underline"
               >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-semibold text-[#0C98F4]">
-                    Dari: {ann.author}
-                  </span>
-                  <span className="text-xs text-[#7a7a7a]">{ann.date}</span>
-                </div>
-                <h3 className="text-base sm:text-lg font-semibold text-[#1d1d1f] mb-2">
-                  {ann.title}
-                </h3>
-                <p className="text-xs sm:text-sm text-[#555555] leading-relaxed">
-                  {ann.content}
-                </p>
+                <span>Buka Halaman Pengumuman</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            {loadingAnnouncements ? (
+              <div className="apple-card p-8 bg-white border border-[#e5e5ea] rounded-3xl text-xs text-[#7a7a7a]">
+                Memuat pengumuman...
               </div>
-            ))}
+            ) : announcements.length === 0 ? (
+              <div className="apple-card p-8 bg-white border border-[#e5e5ea] rounded-3xl text-xs text-[#7a7a7a]">
+                Belum ada pengumuman resmi dari pengurus.
+              </div>
+            ) : (
+              announcements.map((ann) => (
+                <Link
+                  key={ann.id_pengumuman}
+                  href={`/announcement/${ann.id_pengumuman}`}
+                  className="block apple-card p-6 sm:p-8 bg-white border border-[#e5e5ea] rounded-3xl hover:border-[#0C98F4]/40 transition-all group"
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-[11px] font-semibold text-[#0C98F4]">
+                      Sekretaris Umum UKM SPP
+                    </span>
+                    <span className="text-xs text-[#7a7a7a]">
+                      {formatWaktu(ann.created_at)}
+                    </span>
+                  </div>
+                  <h3 className="text-base sm:text-lg font-semibold text-[#1d1d1f] group-hover:text-[#0C98F4] transition-colors mb-2">
+                    {ann.judul}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#555555] leading-relaxed line-clamp-3">
+                    {ann.isi_pengumuman}
+                  </p>
+                  <div className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#0C98F4]">
+                    <span>Baca selengkapnya</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </div>
+                </Link>
+              ))
+            )}
           </div>
         )}
 
