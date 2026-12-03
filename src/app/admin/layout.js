@@ -11,6 +11,7 @@ import {
   Calendar,
   Users,
   LayoutDashboard,
+  Megaphone,
   LogOut,
   ArrowLeft,
   ShieldCheck,
@@ -25,6 +26,7 @@ export default function AdminLayout({ children }) {
     { label: "Rekap Presensi", href: "/admin/absensi", icon: FileSpreadsheet },
     { label: "Kelola Agenda", href: "/admin/agenda", icon: Calendar },
     { label: "Data Anggota", href: "/admin/anggota", icon: Users },
+    { label: "Pengumuman", href: "/admin/pengumuman", icon: Megaphone },
   ];
 
   const handleLogout = async () => {
@@ -52,6 +54,12 @@ export default function AdminLayout({ children }) {
           list: "/admin/anggota",
           create: "/admin/anggota/create",
           edit: "/admin/anggota/edit/:id",
+        },
+        {
+          name: "pengumuman",
+          list: "/admin/pengumuman",
+          create: "/admin/pengumuman/create",
+          edit: "/admin/pengumuman/edit/:id",
         },
       ]}
     >

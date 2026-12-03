@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/lib/auth/AuthContext";
 import SubNavbar from "@/src/components/SubNavbar";
@@ -13,6 +14,7 @@ import {
   CheckCircle2,
   LogOut,
   Navigation,
+  ArrowRight,
 } from "lucide-react";
 
 const STATUS_STYLE = {
@@ -47,6 +49,8 @@ export default function DashboardPage() {
   const [errorMsg, setErrorMsg] = useState(null);
   const [history, setHistory] = useState([]);
   const [leaveSummary,setLeaveSummary] = useState(null);
+  const [announcements, setAnnouncements] = useState([]);
+  const [loadingAnnouncements, setLoadingAnnouncements] = useState(true);
   const [refreshKey, setRefreshKey] = useState(0); // dinaikkan setelah absen berhasil → refetch
 
   // Guard: lempar ke login kalau tidak ada user
@@ -90,6 +94,29 @@ export default function DashboardPage() {
     };
   }, [user, refreshKey]);
 
+  useEffect(() => {
+    if (!user) return;
+    let ignore = false;
+
+    (async () => {
+      try {
+        const res = await fetch("/api/pengumuman");
+        const body = await res.json();
+        if (res.ok && body.success && !ignore) {
+          setAnnouncements(body.data || []);
+        }
+      } catch {
+        // Kegagalan pengumuman tidak memblokir fitur presensi utama
+      } finally {
+        if (!ignore) setLoadingAnnouncements(false);
+      }
+    })();
+
+    return () => {
+      ignore = true;
+    };
+  }, [user]);
+
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#f5f5f7]">
@@ -113,26 +140,6 @@ export default function DashboardPage() {
       : leaveCount === 2
       ? {label : "Perhatian", color :"amber", desc : `${leaveCount} / ${leaveLimit} Izin Bulan Ini (Mendekati Batas)`}
       : {label : "Batas Tercapai", color : "red", desc : `${leaveCount} / ${leaveLimit} Izin Bulan Ini (Batas Tercapai)`};
-
-  const announcements = [
-    // TODO : IMPLEMENTASIKAN ANNOUNCEMENT DENGAN DATA ASLI
-    {
-      id: "ann-1",
-      title: "Pemberitahuan Latihan Gabungan Persiapan Dies Natalis USK",
-      date: "03 Oktober 2026",
-      author: "Sekretaris Umum",
-      content:
-        "Diharapkan seluruh anggota aktif (Tetap & Muda) hadir tepat waktu di Gelanggang USK pukul 08.00 WIB dengan mengenakan pakaian latihan resmi.",
-    },
-    {
-      id: "ann-2",
-      title: "Pembaruan Kebijakan Batas Izin Bulanan",
-      date: "01 Oktober 2026",
-      author: "Pengurus Harian UKM SPP",
-      content:
-        "Sesuai AD/ART, batas toleransi izin anggota maksimal 3 kali dalam satu bulan kalender. Anggota yang melebihi batas akan menerima Surat Peringatan (SP).",
-    },
-  ];
 
   return (
     <div className="min-h-screen flex flex-col bg-[#f5f5f7]">
@@ -346,25 +353,55 @@ export default function DashboardPage() {
         {/* Tab 3: Pengumuman */}
         {activeTab === "pengumuman" && (
           <div className="space-y-4">
-            {announcements.map((ann) => (
-              <div
-                key={ann.id}
-                className="apple-card p-6 sm:p-8 bg-white border border-[#e5e5ea] rounded-3xl"
+            <div className="flex items-center justify-between px-1">
+              <h3 className="text-sm font-semibold text-[#1d1d1f]">
+                Pengumuman Terbaru ({announcements.length})
+              </h3>
+              <Link
+                href="/announcement"
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#0C98F4] hover:underline"
               >
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-[11px] font-semibold text-[#0C98F4]">
-                    Dari: {ann.author}
-                  </span>
-                  <span className="text-xs text-[#7a7a7a]">{ann.date}</span>
-                </div>
-                <h3 className="text-base sm:text-lg font-semibold text-[#1d1d1f] mb-2">
-                  {ann.title}
-                </h3>
-                <p className="text-xs sm:text-sm text-[#555555] leading-relaxed">
-                  {ann.content}
-                </p>
+                <span>Buka Halaman Pengumuman</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
+
+            {loadingAnnouncements ? (
+              <div className="apple-card p-8 bg-white border border-[#e5e5ea] rounded-3xl text-xs text-[#7a7a7a]">
+                Memuat pengumuman...
               </div>
-            ))}
+            ) : announcements.length === 0 ? (
+              <div className="apple-card p-8 bg-white border border-[#e5e5ea] rounded-3xl text-xs text-[#7a7a7a]">
+                Belum ada pengumuman resmi dari pengurus.
+              </div>
+            ) : (
+              announcements.map((ann) => (
+                <Link
+                  key={ann.id_pengumuman}
+                  href={`/announcement/${ann.id_pengumuman}`}
+                  className="block apple-card p-6 sm:p-8 bg-white border border-[#e5e5ea] rounded-3xl hover:border-[#0C98F4]/40 transition-all group"
+                >
+                  <div className="flex items-center justify-between mb-2">
+                    <span className="text-[11px] font-semibold text-[#0C98F4]">
+                      Sekretaris Umum UKM SPP
+                    </span>
+                    <span className="text-xs text-[#7a7a7a]">
+                      {formatWaktu(ann.created_at)}
+                    </span>
+                  </div>
+                  <h3 className="text-base sm:text-lg font-semibold text-[#1d1d1f] group-hover:text-[#0C98F4] transition-colors mb-2">
+                    {ann.judul}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-[#555555] leading-relaxed line-clamp-3">
+                    {ann.isi_pengumuman}
+                  </p>
+                  <div className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#0C98F4]">
+                    <span>Baca selengkapnya</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </div>
+                </Link>
+              ))
+            )}
           </div>
         )}
 

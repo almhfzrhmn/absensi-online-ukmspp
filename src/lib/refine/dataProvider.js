@@ -1,5 +1,16 @@
 import { createClient } from "@/lib/supabase/client";
 
+const PRIMARY_KEY_MAP = {
+  anggota: "id_internal",
+  agenda: "id_agenda",
+  absensi: "id_absensi",
+  pengumuman: "id_pengumuman",
+};
+
+function getIdField(resource) {
+  return PRIMARY_KEY_MAP[resource] || "id";
+}
+
 export const dataProvider = {
   // 1. Ambil daftar data (dengan pagination)
   getList: async ({ resource, pagination, sorters, filters, meta }) => {
@@ -53,13 +64,12 @@ export const dataProvider = {
     };
   },
 
-  // 2. Ambil 1 baris data
   getOne: async ({ resource, id }) => {
     const supabase = createClient();
     const { data, error } = await supabase
       .from(resource)
       .select("*")
-      .eq(resource === "anggota" ? "id_internal" : resource === "agenda" ? "id_agenda" : "id_absensi", id)
+      .eq(getIdField(resource), id)
       .maybeSingle();
 
     if (error) throw error;
@@ -69,7 +79,6 @@ export const dataProvider = {
     return { data };
   },
 
-  // 3. Tambah data baru
   create: async ({ resource, variables }) => {
     const supabase = createClient();
     const { data, error } = await supabase.from(resource).insert(variables).select().single();
@@ -77,27 +86,15 @@ export const dataProvider = {
     return { data };
   },
 
-  // 4. Update data
   update: async ({ resource, id, variables }) => {
     const supabase = createClient();
-    const idField = resource === "anggota" ? "id_internal" : resource === "agenda" ? "id_agenda" : "id_absensi";
-    
-    console.log("UPDATE DEBUG :", {
-      resource,
-      id,
-      idField,
-      variables
-    });
-    
     const { data, error } = await supabase
       .from(resource)
       .update(variables)
-      .eq(idField, id)
+      .eq(getIdField(resource), id)
       .select()
       .maybeSingle();
 
-      // DEBUGGING LINE
-      console.log("UPDATE RESULT :", {data, error});
     if (error) throw error;
     if (!data) {
       throw new Error(`Record not found for update: ${resource} with id ${id}`);
@@ -105,11 +102,15 @@ export const dataProvider = {
     return { data };
   },
 
-  // 5. Hapus data
   deleteOne: async ({ resource, id }) => {
     const supabase = createClient();
-    const idField = resource === "anggota" ? "id_internal" : resource === "agenda" ? "id_agenda" : "id_absensi";
-    const { data, error } = await supabase.from(resource).delete().eq(idField, id).select().maybeSingle();
+    const { data, error } = await supabase
+      .from(resource)
+      .delete()
+      .eq(getIdField(resource), id)
+      .select()
+      .maybeSingle();
+
     if (error) throw error;
     if (!data) {
       throw new Error(`Record not found for delete: ${resource} with id ${id}`);
