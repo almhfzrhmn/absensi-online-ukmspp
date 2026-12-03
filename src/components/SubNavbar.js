@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useAuth } from "@/lib/auth/AuthContext";
 import { ArrowRight, LogOut } from "lucide-react";
+import Image from "next/image";
+import { buttonVariants } from "@/components/ui/button";
 
 export default function SubNavbar() {
   const { user, logout } = useAuth();
@@ -10,13 +12,22 @@ export default function SubNavbar() {
   return (
     <div className="sticky top-0 z-40 h-[52px] bg-[#f5f5f7]/85 backdrop-blur-xl border-b border-[#e5e5ea] flex items-center">
       <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-        
         {/* Left: Organization Title */}
         <div className="flex items-center gap-2.5">
-          <span className="font-semibold text-sm sm:text-base text-[#1d1d1f] tracking-tight">
+          {/* <span className="font-semibold text-sm sm:text-base text-[#1d1d1f] tracking-tight">
             Portal Presensi UKM
-          </span>
-          
+          </span> */}
+          <a
+            href=""
+          >
+            <Image
+              src="/img/logo_pp.jpeg"
+              alt="Logo PP"
+              width={40}
+              height={40}
+              className="cursor-pointer"
+            />
+          </a>
         </div>
 
         {/* Right: Quick CTA / Status */}
@@ -24,7 +35,10 @@ export default function SubNavbar() {
           {user ? (
             <div className="flex items-center gap-2">
               <span className="hidden sm:inline text-xs text-[#7a7a7a]">
-                Halo, <strong className="text-[#1d1d1f] font-medium">{user.nama.split(" ")[0]}</strong>
+                Halo,{" "}
+                <strong className="text-[#1d1d1f] font-medium">
+                  {user.nama.split(" ")[0]}
+                </strong>
               </span>
               <button
                 onClick={logout}
@@ -37,12 +51,16 @@ export default function SubNavbar() {
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <Link
+              <a
                 href="/auth/login"
-                className="text-xs font-medium text-[#1d1d1f] hover:text-[#0C98F4] px-2.5 py-1.5 transition-colors"
+                className={buttonVariants({
+                  variant: "secondary",
+                  size: "sm",
+                  className: "btn-secondary hover:scale-110",
+                })}
               >
                 Masuk
-              </Link>
+              </a>
               <Link
                 href="/auth/register"
                 className="btn-primary text-xs px-3.5 py-1.5 min-h-[36px] flex items-center gap-1 shadow-sm text-white"

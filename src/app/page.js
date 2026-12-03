@@ -1,14 +1,8 @@
-import Link from "next/link";
 import SubNavbar from "@/src/components/SubNavbar";
-import Footer from "@/src/components/Footer";
-import AttendanceCard from "../components/AttendanceCard";
-import NPMCheckerCard from "@/src/components/NPMCheckerCard";
-import {
-  ArrowRight,
-} from "lucide-react";
+import { buttonVariants } from "@/components/ui/button";
+import PlasmaWave from "@/components/PlasmaWave";
 
 export default function Home() {
-  
   return (
     <div className="min-h-screen flex flex-col bg-white">
       <SubNavbar />
@@ -17,104 +11,72 @@ export default function Home() {
         {/* =========================================================================
             HERO SECTION
            ========================================================================= */}
-        <section className="pt-12 sm:pt-16 pb-16 sm:pb-24 px-4 sm:px-6 lg:px-8 max-w-[1440px] mx-auto">
-          <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
-            
+        <section className="relative isolate pt-12 sm:pt-16 pb-16 sm:pb-24 px-4 sm:px-6 lg:px-8 max-w-[1920px] min-h-[calc(100vh-52px)] mx-auto flex flex-col items-center justify-center overflow-hidden">
+          <div
+            className="pointer-events-none absolute inset-0 z-0"
+            aria-hidden="true"
+          >
+            <PlasmaWave
+              colors={["#93c5fd", "#e0f2fe"]}
+              speed={1}
+              bend1={1}
+              bend2={0.5}
+              thickness={0.3}
+              glow={0.9}
+              core={0.6}
+              mouseInteraction
+              speed1={0.05}
+              speed2={0.05}
+              dir2={1}
+              focalLength={1.25}
+              rotationDeg={0}
+              brightness={1}
+              grain={0.03}
+              fade={0}
+              opacity={1}
+              quality={1}
+              intro
+              lightMode={false}
+            />
+          </div>
+          <div className="relative z-10 text-center max-w-3xl mx-auto mb-10 sm:mb-14">
             {/* Pill Tagline */}
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f5f5f7] border border-[#e5e5ea] text-[#1d1d1f] text-xs font-medium mb-6">
-            </div>
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f5f5f7] border border-[#e5e5ea] text-[#1d1d1f] text-xs font-medium mb-6"></div>
 
             {/* Display Heading - 56px scale down on mobile */}
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-tight text-[#1d1d1f] leading-[1.08] mb-5">
-              Absensi Online<br className="hidden sm:inline" />
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold tracking-tighter text-[#1d1d1f] leading-[1.2] mb-5">
+              Absensi Online <br></br>
               <span className="text-[#0C98F4]">UKM Seni Putroe Phang USK</span>
             </h1>
 
             {/* Primary & Secondary Pill CTAs */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
-              <Link
+              <a
                 href="/auth/register"
-                className="btn-primary w-full sm:w-auto px-7 py-3 text-sm font-semibold shadow-sm min-h-[44px]"
+                className={buttonVariants({
+                  variant: "secondary",
+                  size: "lg",
+                  className:
+                    "px-7 py-3 sm:w-auto font-semibold text-sm btn-primary transition-all hover:scale-110 rounded-2xl",
+                })}
               >
                 Aktivasi Akun Anggota
-              </Link>
-              <Link
+              </a>
+              <a
                 href="/auth/login"
-                className="btn-secondary w-full sm:w-auto px-7 py-3 text-sm font-semibold min-h-[44px]"
+                className={buttonVariants({
+                  variant: "ghost",
+                  size: "lg",
+                  className:
+                    "px-7 py-3 sm:w-auto font-semibold text-sm btn-secondary transition-all hover:scale-110 rounded-2xl",
+                })}
               >
-                Masuk ke Portal
-              </Link>
-            </div>
-          </div>
-
-          {/* Product Simulator Showcase */}
-          <div className="mt-8 sm:mt-12">
-            <AttendanceCard />
-          </div>
-        </section>
-
-
-        {/* =========================================================================
-            SECTION 1: MASTER DATA VERIFICATION (Parchment Surface #f5f5f7)
-           ========================================================================= */}
-        <section id="keanggotaan" className="bg-[#f5f5f7] py-16 sm:py-24 border-y border-[#e5e5ea]">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="text-center max-w-2xl mx-auto mb-10">
-              <span className="text-xs font-semibold uppercase tracking-wider text-[#0C98F4] block mb-2">
-                Integritas Organisasi
-              </span>
-              <h2 className="text-2xl sm:text-4xl font-semibold tracking-tight text-[#1d1d1f]">
-                Hanya Anggota Terdaftar yang Memiliki Akses
-              </h2>
-              <p className="text-xs sm:text-sm text-[#7a7a7a] mt-2">
-                Akun hanya dapat diaktivasi jika NPM terdaftar di Data Anggota UKM S-PP
-              </p>
-            </div>
-
-            {/* Interactive Master Data Checker */}
-            <NPMCheckerCard />
-
-            
-          </div>
-        </section>
-
-        {/* =========================================================================
-            SECTION 3: AGENDA KEGIATAN PREVIEW (Parchment Surface #f5f5f7)
-           ========================================================================= */}
-        <section id="agenda" className="bg-[#f5f5f7] py-16 sm:py-24 border-y border-[#e5e5ea]">
-          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
-              <div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-[#0C98F4] block mb-2">
-                  Jadwal & Presensi
-                </span>
-                <h2 className="text-2xl sm:text-4xl font-semibold tracking-tight text-[#1d1d1f]">
-                  Agenda Kegiatan Terjadwal
-                </h2>
-                <p className="text-xs sm:text-sm text-[#7a7a7a] mt-1">
-                  Presensi hanya dibuka pada rentang waktu aktif agenda dan berada dalam radius lokasi.
-                </p>
-              </div>
-              <Link
-                href="/auth/login"
-                className="btn-primary text-xs px-5 py-2.5 min-h-[40px] shadow-sm self-start md:self-auto"
-              >
-                <span>Masuk untuk Presensi</span>
-                <ArrowRight className="w-3.5 h-3.5 ml-1.5" />
-              </Link>
-            </div>
-
-            {/* Agenda Cards Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-              
+                Dashboard
+              </a>
             </div>
           </div>
         </section>
-
       </main>
-
-      {/* 3. Footer (Parchment 64px) */}
-      <Footer />
     </div>
   );
 }
