@@ -21,7 +21,7 @@ export default function SubNavbar() {
             href=""
           >
             <Image
-              src="/img/logo_pp.jpeg"
+              src="/img/logo_pp.webp"
               alt="Logo PP"
               width={40}
               height={40}
