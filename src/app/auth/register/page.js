@@ -19,6 +19,12 @@ import {
   ShieldAlert,
 } from "lucide-react";
 
+import {
+  Alert,
+  AlertDescription,
+  AlertTitle,
+} from "@/components/ui/alert";
+
 function RegisterContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -225,17 +231,21 @@ function RegisterContent() {
         </h2>
         <p className="text-xs sm:text-sm text-[#7a7a7a] mt-1">
           {step === 1
-            ? "Masukkan 13 digit NPM untuk memeriksa data master UKM SPP."
+            ? "Masukkan NPM Kamu"
             : "Buat email dan kata sandi untuk login absensi."}
         </p>
       </div>
 
-      {/* Error Banner */}
+      {/* Process result */}
       {error && (
-        <div className="p-3.5 mb-4 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2 animate-in fade-in-50 duration-200">
-          <AlertCircle className="w-4 h-4 text-red-500 shrink-0 mt-0.5" />
-          <div className="flex-1">
-            <span>{error}</span>
+        <Alert
+          variant="destructive"
+          className="mb-4 animate-in fade-in-50 duration-200"
+        >
+          <AlertCircle />
+          <AlertTitle>Proses tidak berhasil</AlertTitle>
+          <AlertDescription>
+            {error}
             {error.includes("sudah memiliki akun") && (
               <div className="mt-1">
                 <Link
@@ -247,8 +257,8 @@ function RegisterContent() {
                 </Link>
               </div>
             )}
-          </div>
-        </div>
+          </AlertDescription>
+        </Alert>
       )}
 
       {/* ================= STEP 1: NPM CHECK ================= */}
@@ -277,7 +287,7 @@ function RegisterContent() {
               <Search className="w-4 h-4 text-[#7a7a7a] absolute left-3.5 top-1/2 -translate-y-1/2" />
             </div>
             <p className="text-[11px] text-[#7a7a7a] mt-1.5">
-              Hanya mahasiswa yang telah terdaftar di buku induk Sekum yang dapat melanjutkan.
+              Hanya mahasiswa yang telah terdaftar secara resmi di UKM SPP USK yang dapat melanjutkan.
             </p>
           </div>
 
@@ -296,29 +306,25 @@ function RegisterContent() {
       {step === 2 && memberData && (
         <form onSubmit={handleCompleteActivation} className="space-y-4">
           
-          {/* Confirmed Member Identity Card */}
-          <div className="p-4 rounded-2xl bg-blue-50/80 border border-[#0C98F4]/30 space-y-2.5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] font-semibold text-[#0C98F4] flex items-center gap-1">
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                Data Terverifikasi
-              </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#0C98F4] text-white">
-                Anggota {memberData.jenis_anggota}
-              </span>
-            </div>
-
-            <div className="text-xs">
-              <p className="font-bold text-sm text-[#1d1d1f]">{memberData.nama}</p>
-              <p className="text-[#555555]">
+          {/* Verified NPM result */}
+          <Alert className="border-[#0C98F4]/30 bg-blue-50/80">
+            <CheckCircle2 className="text-[#0C98F4]" />
+            <AlertTitle className="text-[#0C98F4]">
+              NPM terverifikasi — Anggota {memberData.jenis_anggota}
+            </AlertTitle>
+            <AlertDescription className="mt-1 space-y-0.5 text-[#555555]">
+              <div className="font-bold text-sm text-[#1d1d1f]">
+                {memberData.nama}
+              </div>
+              <div>
                 {memberData.fakultas} • {memberData.jurusan}
-              </p>
-              <p className="text-[11px] text-[#0C98F4] font-mono mt-1 font-medium">
+              </div>
+              <div className="text-[11px] text-[#0C98F4] font-mono font-medium">
                 {memberData.jenis_anggota === "Tetap" ? "No. Anggota: " : "No. Unik: "}
                 {memberData.nomor_anggota || memberData.nomor_unik}
-              </p>
-            </div>
-          </div>
+              </div>
+            </AlertDescription>
+          </Alert>
 
           {/* Email */}
           <div>
@@ -428,7 +434,7 @@ function RegisterContent() {
               className="flex-1 btn-primary py-3.5 text-sm font-semibold shadow-sm min-h-[44px] flex items-center justify-center gap-2 disabled:opacity-50"
             >
               {loading ? "Menyimpan Akun..." : "Selesaikan Aktivasi Akun"}
-            </button>
+            </button>            
           </div>
         </form>
       )}
