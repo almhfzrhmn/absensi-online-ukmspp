@@ -31,7 +31,8 @@ function RegisterContent() {
   const { validateNPM, register } = useAuth();
 
   const [step, setStep] = useState(1); // 1: Check NPM, 2: Fill Email & Password
-  const [npm, setNpm] = useState("");
+  const queryNpm = searchParams.get("npm");
+  const [npm, setNpm] = useState(queryNpm || "");
   const [memberData, setMemberData] = useState(null);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -42,15 +43,6 @@ function RegisterContent() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [successData, setSuccessData] = useState(null);
-
-  // Auto populate NPM if passed via URL query
-  useEffect(() => {
-    const queryNpm = searchParams.get("npm");
-    if (queryNpm) {
-      setNpm(queryNpm);
-      handleVerifyNPM(queryNpm);
-    }
-  }, [searchParams]);
 
   const handleVerifyNPM = async (targetNpm) => {
     const checkValue = (targetNpm || npm).trim();
@@ -281,7 +273,7 @@ function RegisterContent() {
                 value={npm}
                 onChange={(e) => setNpm(e.target.value)}
                 className="apple-input w-full px-4 py-3 pl-10 text-sm rounded-xl min-h-[44px]"
-                maxLength={13}
+                maxLength={20}
                 required
               />
               <Search className="w-4 h-4 text-[#7a7a7a] absolute left-3.5 top-1/2 -translate-y-1/2" />
