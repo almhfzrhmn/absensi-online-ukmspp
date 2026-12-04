@@ -1,7 +1,7 @@
 "use client";
 
 import { useOne, useUpdate } from "@refinedev/core";
-import { use, useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -17,9 +17,8 @@ import {
 
 export default function EditAnggotaPage() {
   const router = useRouter();
-  const paramsPromise = useParams();
-  const resolvedParams = use(paramsPromise);
-  const anggotaId = resolvedParams?.id;
+  const params = useParams();
+  const anggotaId = params?.id;
 
   // 1. Ambil data anggota dari Supabase via useOne
   const { data: anggotaData, isLoading: loadingAnggota } = useOne({
