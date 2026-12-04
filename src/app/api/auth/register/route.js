@@ -159,7 +159,7 @@ export async function POST(request) {
       auth_user_id: authUser.id,
       id_internal: member.id_internal,
       email : member.email,
-      role: "anggota",
+      role: "Anggota",
     });
 
     checkpoint("09 - Insert Akun Selesai");
@@ -200,7 +200,7 @@ export async function POST(request) {
           jenis_anggota: member.jenis_anggota,
           nomor_unik: member.nomor_unik,
           nomor_anggota: member.nomor_anggota,
-          role: "anggota",
+          role: "Anggota",
         },
       },
       { status: 201 },
