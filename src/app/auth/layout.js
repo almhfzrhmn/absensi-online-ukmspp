@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowLeft, ShieldCheck } from "lucide-react";
 
+
 export default function AuthLayout({ children }) {
   return (
     <div className="min-h-screen flex flex-col bg-[#f5f5f7] text-[#1d1d1f]">
