@@ -21,11 +21,12 @@ export default function SubNavbar() {
             href=""
           >
             <Image
-              src="/img/logo_pp.webp"
+              src="/img/logo-pp.jpeg"
               alt="Logo PP"
               width={40}
               height={40}
               className="cursor-pointer"
+              priority
             />
           </a>
         </div>
